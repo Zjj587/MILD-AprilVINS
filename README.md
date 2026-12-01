@@ -37,14 +37,29 @@ The paper's four-tag demonstration uses IDs **0–3**. Its [example PDF](assets/
 
 ### 2.2 Set Up Insta360 X5 and Record
 
-This part covers device setup and recording:
+Use the [X5 capture tool and recording guide](capture/x5/README.md) to save video, IMU samples, exposure metadata, and packet timestamps directly to a Linux computer. The tool builds independently of ROS. Obtain the Linux CameraSDK from [Insta360](https://www.insta360.com/sdk/apply), then build from the repository root:
 
-1. Connect the Insta360 X5 and enable camera and IMU acquisition.
-2. Configure camera intrinsics, camera-to-IMU extrinsics, and time alignment.
-3. Start and stop recording while preserving image and IMU timestamps.
-4. Check that the required images, IMU measurements, and calibration files are present and cover the recording interval.
+```bash
+export CAMERA_SDK_ROOT="/absolute/path/to/CameraSDK"
+cmake -S capture/x5 -B build/x5 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCAMERA_SDK_ROOT="$CAMERA_SDK_ROOT"
+cmake --build build/x5 --parallel 2
+```
 
-Tested recording commands and an example input directory will be added with the acquisition tools.
+Connect the powered-on X5 with a USB data cable and select **Android phone control** on the camera. Choose a data directory on a drive with enough free space, then record and check a session:
+
+```bash
+export DATA_ROOT="/path/on/your/data/drive/mild-recordings"
+mkdir -p "$DATA_ROOT"
+./build/x5/x5_capture discover
+./build/x5/x5_capture record --out "$DATA_ROOT/session_001" --duration 60
+python3 capture/x5/check_recording.py "$DATA_ROOT/session_001" --probe-video
+```
+
+Use a new session directory each time. `--duration 0` records until **Ctrl-C**. The recorder requests both sensors without in-camera stitching and preserves the SDK data and timestamps. The guide covers dependencies, USB permissions, output formats, and timestamp checks.
+
+**Validation:** the standalone recorder builds against CameraSDK 2.1.1.1, and offline tests plus a historical-recording check have passed with the legacy timestamp warning documented in the guide. A fresh recording with this version has not been tested on hardware. Camera/IMU calibration and time alignment are separate processing steps; this tool does not generate calibration files or establish localization accuracy.
 
 ## 3. Run AprilVINS
 
@@ -57,7 +72,7 @@ git clone https://github.com/Zjj587/MILD-AprilVINS.git
 cd MILD-AprilVINS
 ```
 
-The runtime source and tested setup commands are not yet included in this checkout. This section will document the supported environment, dependency installation, build steps, and environment checks alongside the source release.
+The X5 acquisition source is available under [`capture/x5`](capture/x5/README.md). The AprilVINS estimator source and its tested setup commands are not yet included in this checkout. This section will document the estimator's supported environment, dependencies, build steps, and environment checks alongside its source release.
 
 ### 3.2 Process Recordings and Export Trajectories
 

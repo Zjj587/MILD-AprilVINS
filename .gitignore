@@ -39,6 +39,7 @@ compile_commands.json
 *.mcap
 *.insv
 *.h264
+*.h265
 *.mp4
 *.zip
 *.tar
