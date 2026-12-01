@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/images/mild-workspace.jpg" alt="MILD experimental workspace with a robot arm and four AprilTag markers" width="900">
+  <a href="assets/images/mild-workspace.jpg"><img src="assets/images/mild-workspace-wide.png" alt="MILD experimental workspace with a robot arm and four AprilTag markers" width="900"></a>
 </p>
 
 ## 1. Overview
