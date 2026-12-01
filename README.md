@@ -13,7 +13,7 @@
 
 **AprilVINS** is an AprilTag-assisted visual-inertial localization method. It combines fisheye images, IMU measurements, and tag geometry estimated within each recording to recover trajectories in marker-equipped workspaces.
 
-This repository guides readers through AprilTag setup, Insta360 X5 recording, and AprilVINS processing to reproduce the paper's reported millimeter-level localization results under the corresponding experimental conditions.
+This repository provides AprilTag setup, Insta360 X5 recording and calibration tools, and a standalone offline tag–IMU processing route. The current public code does not include or invoke the VINS-Fisheye backbone described in the paper, so it is not yet a complete release of the paper's AprilVINS implementation.
 
 We also release the [Insta360 X5 reference calibration](capture/x5/calibration/x5_1920/README.md): dual-fisheye camera intrinsics, camera–IMU extrinsics, the pipeline's time-offset setting, and IMU noise parameters measured from a two-hour static recording. The files include their source reports and can be used directly with the input-preparation tools below.
 
@@ -104,6 +104,8 @@ Images and IMU share a relative SDK clock. The [input-format reference](capture/
 
 ## 3. Run AprilVINS
 
+The commands below run the standalone offline tag–IMU route. It optimizes a complete recording using tag observations and IMU measurements. The paper's natural-feature VIO frontend, fixed-lag sliding window, and marginalization are not part of this runner.
+
 ### 3.1 Get the Code and Configure the Environment
 
 Get the repository:
@@ -113,7 +115,7 @@ git clone https://github.com/Zjj587/MILD-AprilVINS.git
 cd MILD-AprilVINS
 ```
 
-The [AprilVINS offline pipeline](aprilvins/README.md) runs on Linux with Python **3.8–3.11**, CMake **3.16+**, and a C compiler. It reads the input package from Section 2.2 directly; ROS and CameraSDK are not required for this processing step.
+The [offline tag–IMU pipeline](aprilvins/README.md) runs on Linux with Python **3.8–3.11**, CMake **3.16+**, and a C compiler. It reads the input package from Section 2.2 directly; ROS and CameraSDK are not required for this processing step.
 
 Activate the Python environment from Section 2.2, or create one, then install the processing dependencies and build the included AprilTag detector:
 
@@ -138,7 +140,7 @@ python3 -m aprilvins \
   --output "$DATA_ROOT/session_001_result"
 ```
 
-AprilVINS validates the sensor package, detects tags in both fisheye views, builds a tag map and visual pose initialization, then jointly optimizes the trajectory, tag map, velocity, IMU biases, and gravity. Initialization uses the current recording; no GT, historical trajectory, or pre-surveyed tag map is needed. Keep tags fixed and include views that connect them through overlapping observations.
+The offline pipeline validates the sensor package, detects tags in both fisheye views, builds a tag map and visual pose initialization, then jointly optimizes the trajectory, tag map, velocity, IMU biases, and gravity. Initialization uses the current recording; no GT, historical trajectory, or pre-surveyed tag map is needed. Keep tags fixed and include views that connect them through overlapping observations.
 
 The result directory contains:
 
@@ -154,7 +156,7 @@ Each TUM row is `timestamp tx ty tz qx qy qz qw`. Translation is in **meters**; 
 
 The optimizer first refines the solution with stricter convergence tolerances, then tightens the IMU constraints. It exports the last converged stage and stops if a later stage fails to converge. A run whose first stage does not converge returns an error instead of a final trajectory. See the [method and output reference](aprilvins/README.md) for the fixed policies and intermediate files.
 
-#### Check the Reproduction Result
+#### Check the Output
 
 Inspect `report.json` for convergence, tag visibility, output coverage, and processing time. A completed time grid describes temporal coverage; it does not measure trajectory accuracy.
 

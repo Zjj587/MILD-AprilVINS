@@ -1,6 +1,8 @@
-# Run AprilVINS on an X5 recording
+# Offline tag–IMU processing on an X5 recording
 
-This package provides the offline AprilVINS processing path. It starts from the sensor package produced by [`capture/x5/prepare_input.py`](../capture/x5/README.md) and exports an estimated trajectory and tag map. Tag poses and the visual initialization are estimated from the input recording.
+This package provides a standalone offline tag–IMU processing path. It starts from the sensor package produced by [`capture/x5/prepare_input.py`](../capture/x5/README.md) and exports an estimated trajectory and tag map. Tag poses and the visual initialization are estimated from the input recording.
+
+The package does not include or invoke the VINS-Fisheye backbone in the paper. It has no natural-feature VIO frontend, fixed-lag sliding window, or marginalization prior. Its whole-recording optimization and three-stage selection are a separate execution route; running this package does not by itself reproduce the paper's complete AprilVINS method or establish its reported accuracy.
 
 ## Build and run
 
