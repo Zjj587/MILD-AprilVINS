@@ -1,15 +1,17 @@
 <!-- SPDX-License-Identifier: MIT -->
-# Record an Insta360 X5 session
+# Record an Insta360 X5 session and prepare AprilVINS input
 
 `x5_capture` saves the X5's USB preview bitstream, IMU samples, exposure metadata, and packet timestamps to a Linux computer. It uses the acquisition route from the MILD collection tools, with a standalone build and no ROS dependency. Run it from the command line; it does not open a live-view window or start an SD-card recording.
 
+After recording, `prepare_input.py` converts these files into a stereo-image and IMU bag with matching calibration files for AprilVINS preprocessing. The converter runs offline and does not require CameraSDK or a ROS installation.
+
 ## 1. Get the SDK and build
 
-This module targets **Insta360 CameraSDK 2.1.1.1 for Linux x86_64**. You also need a C++17 compiler (GCC 9 or newer), CMake 3.16 or newer, and Python 3.8 or newer. Install FFmpeg for the optional video probe and playback. On Ubuntu, the system packages are:
+This module targets **Insta360 CameraSDK 2.1.1.1 for Linux x86_64**. You also need a C++17 compiler (GCC 9 or newer), CMake 3.16 or newer, and Python 3.8 or newer. FFmpeg provides the video probe, playback, and frame inspection used during input preparation. On Ubuntu, the system packages are:
 
 ```bash
 sudo apt update
-sudo apt install build-essential cmake python3 ffmpeg
+sudo apt install build-essential cmake python3 python3-venv python3-pip ffmpeg
 ```
 
 Obtain the Linux **Camera SDK** directly from Insta360:
@@ -116,7 +118,106 @@ If the checker reports repeated exposure timestamps, inspect their precision bef
 
 Camera intrinsics, camera-to-IMU extrinsics, and the time-offset calibration must match the device and image mode used for estimation. `preview_param.txt` preserves vendor metadata; it is not a substitute for that calibration. Raw recording does not require a robot or a GT trajectory. End-effector evaluation additionally needs the appropriate TCP transform and reference data.
 
-This tool completes raw capture and structural inspection. AprilVINS preprocessing, calibration instructions, and trajectory export will be documented with the estimator release. Passing this check alone does not establish localization accuracy.
+Continue below to produce the sensor input package. Structural checks verify the data format and timing consistency; localization accuracy also depends on calibration, tag visibility, and the estimator configuration.
+
+## 5. Prepare AprilVINS input
+
+Use Python 3.8–3.12 for the conversion environment. Install its dependencies once, from the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r capture/x5/requirements-input.txt
+```
+
+### Calibration files
+
+Set `CALIBRATION_DIR` to a directory containing the following three **OpenCV YAML** files for your camera and recording mode:
+
+| File | Required contents |
+| --- | --- |
+| `cam0.yaml` | Intrinsics for the **left half** of the recorded frame: `model_type: POLYFISHEYE`, `image_width`, `image_height`, and `projection_parameters`. |
+| `cam1.yaml` | Intrinsics for the **right half**, using the same model and native image dimensions. |
+| `camera_imu.yaml` | `body_T_cam0` and `body_T_cam1` as 4 × 4 `!!opencv-matrix` rigid transforms, plus `td` in seconds. |
+
+The projection parameters are `k2`, `k3`, `k4`, `k5`, `k6`, `k7`, `p1`, `p2`, `A11`, `A12`, `A22`, `u0`, and `v0`. Retain the full camera-model files, including any additional model settings. For the requested 3840 × 1920 stream, each camera calibration must describe a 1920 × 1920 image. The converter does not resize or rectify the images.
+
+`body_T_camN` maps a point from camera N into the IMU frame (`T_imu_cam`); translations are in meters. `td` follows the estimator convention `t_imu = t_image + td` and must be calibrated using the same SDK video timestamp convention as this converter. If your calibration tool exports `T_cam_imu`, invert that transform before using it here. Match camera numbering and IMU axes to the recording; the converter preserves the SDK's IMU axes.
+
+These files must come from the calibration of your setup. Vendor preview metadata, identity transforms, or parameters from an unrelated device do not replace calibration. The estimator's calibration workflow will accompany its source release.
+
+### Convert a recording
+
+```bash
+export CALIBRATION_DIR="/absolute/path/to/your/x5-calibration"
+python3 capture/x5/prepare_input.py "$DATA_ROOT/session_001" \
+  --calibration-dir "$CALIBRATION_DIR" \
+  --out "$DATA_ROOT/session_001_input"
+```
+
+Choose a new output directory. The converter reads the source recording without modifying it and checks the raw files before conversion. It associates decoded frame byte ranges with `video_packets.csv`, then splits each frame into synchronized left and right views. H.264 and H.265 streams are supported when this association is unambiguous and frames are not reordered. If the association fails, conversion stops instead of assigning timestamps from an assumed frame rate.
+
+For an initial check on a long recording, add `--max-frames 30`. This prepares a prefix only; omit the option and choose a new output directory to prepare the full session. Lossless PNG images can make the output bag substantially larger than the encoded recording, so leave enough space on the output drive.
+
+Input preparation keeps frames within the available IMU time span, including the calibrated `td` shift, and retains surrounding IMU samples. The count of any trimmed frames is recorded in `input.json`. At least two stereo pairs must remain. A failed conversion leaves an `INCOMPLETE.txt` marker in any output directory it created; fix the reported issue and use a new directory.
+
+The final step validates every bag message against the timestamps, calibration, and counts. To repeat that check later:
+
+```bash
+python3 capture/x5/check_input.py "$DATA_ROOT/session_001_input"
+```
+
+Both preparation and checking return exit code **0** on success and **1** on a data or conversion error; invalid command-line arguments return **2**. Successful checking prints `"ok": true` with the stereo-frame and IMU counts.
+
+## 6. Resulting input format
+
+```text
+session_001_input/
+├── sensors.bag
+├── calibration/
+│   ├── cam0.yaml
+│   ├── cam1.yaml
+│   └── camera_imu.yaml
+├── frames.csv
+├── imu.csv
+├── input.json
+└── raw_metadata/
+    ├── session.txt
+    ├── preview_param.txt
+    ├── video_packets.csv
+    ├── exposure.csv
+    └── imu.csv
+```
+
+**`sensors.bag`** is a ROS 1 bag containing these three topics:
+
+| Topic | Message type | Payload |
+| --- | --- | --- |
+| `/cam0/image_raw/compressed` | `sensor_msgs/CompressedImage` | Left view, `frame_id: cam0`, `format: mono8; png compressed`. |
+| `/cam1/image_raw/compressed` | `sensor_msgs/CompressedImage` | Right view, `frame_id: cam1`, identical timestamps to cam0. |
+| `/imu0` | `sensor_msgs/Imu` | `frame_id: imu0`; angular velocity in rad/s, acceleration in m/s². Orientation is not supplied (`orientation_covariance[0] = -1`). |
+
+Each image retains the native half-frame dimensions: 1920 × 1920 for a 3840 × 1920 stream. IMU acceleration is converted from the SDK's g units using **9.80665 m/s² per g**; angular velocity and axis order are preserved.
+
+**`frames.csv`** has one row per stereo pair, and **`imu.csv`** has one row per IMU message:
+
+```csv
+frame_index,timestamp_ns,sdk_timestamp_ms,packet_index,packet_count,byte_offset,byte_size
+```
+
+```csv
+timestamp_ns,wx,wy,wz,ax,ay,az
+```
+
+`frame_index` is the zero-based decoded frame index in the source video. `packet_index` is the zero-based data-row index in `video_packets.csv`; `packet_count`, `byte_offset`, and `byte_size` identify the source bytes. In the normalized IMU CSV, `wx,wy,wz` are in rad/s and `ax,ay,az` in m/s². The original IMU table, with SDK units and callback host times, remains under `raw_metadata/`.
+
+**Timestamps use one relative device clock for both sensors.** SDK milliseconds are converted to integer nanoseconds, the earliest retained sensor timestamp is subtracted, and a common one-second offset is added to avoid zero timestamps. Thus `timestamp_ns = sdk_timestamp_ns - sdk_origin_ns + 1000000000`, with `sdk_origin_ns` recorded in `input.json`. Bag timestamps and message-header timestamps are identical. The output is not Unix time, and callback host times are not used to synchronize sensors.
+
+Measured frame intervals and any gaps are preserved. The converter does not resample to 30 Hz, interpolate missing images, or apply the calibrated `td`; the estimator applies that offset once. Exposure timestamps remain in the original metadata rather than replacing the video packet clock.
+
+**`input.json`** identifies format `aprilvins-ros1-input-v1` and records paths, topics, image dimensions, sample counts, the clock origin, `td`, calibration hashes, and source warnings. It also records the printing-guide preset: `tagCustom48h12`, detection-border size **0.108 m**. Calibration files are copied unchanged.
+
+This directory is the sensor input for AprilVINS preprocessing. It contains no estimated trajectory and requires no ground-truth data. The estimator and trajectory-export commands are covered separately in the repository's [Run AprilVINS](../../README.md#3-run-aprilvins) section.
 
 ## Development
 
@@ -126,6 +227,12 @@ Run the file-writer and recording-validator tests without linking CameraSDK:
 cmake -S capture/x5 -B build/x5-offline -DX5_BUILD_RECORDER=OFF
 cmake --build build/x5-offline --parallel 2
 (cd build/x5-offline && ctest --output-on-failure)
+```
+
+After installing the input-preparation dependencies, run the synthetic conversion tests:
+
+```bash
+python3 capture/x5/tests/test_prepare_input.py -v
 ```
 
 ## License

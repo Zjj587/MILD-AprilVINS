@@ -59,7 +59,45 @@ mkdir -p "$DATA_ROOT"
 python3 capture/x5/check_recording.py "$DATA_ROOT/session_001" --probe-video
 ```
 
-Use a new session directory each time. `--duration 0` records until **Ctrl-C**. The recorder requests both sensors without in-camera stitching and preserves the SDK data and timestamps. The guide covers dependencies, USB permissions, output formats, and timestamp checks.
+Use a new session directory each time. `--duration 0` records until **Ctrl-C**. The recorder requests both sensors without in-camera stitching and preserves the SDK data and timestamps.
+
+Next, prepare the **sensor input for AprilVINS**. Install the conversion dependencies once, and point `CALIBRATION_DIR` to the calibration for your camera and recording mode. It must contain `cam0.yaml`, `cam1.yaml`, and `camera_imu.yaml`; see the [calibration format](capture/x5/README.md#calibration-files).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r capture/x5/requirements-input.txt
+
+export CALIBRATION_DIR="/absolute/path/to/your/x5-calibration"
+python3 capture/x5/prepare_input.py "$DATA_ROOT/session_001" \
+  --calibration-dir "$CALIBRATION_DIR" \
+  --out "$DATA_ROOT/session_001_input"
+```
+
+The converter splits the two fisheye views, associates decoded frames with their recorded SDK timestamps, converts IMU values to SI units, and validates the resulting bag. It preserves gaps in the recording. No robot or ground-truth trajectory is needed.
+
+The completed input directory has this layout:
+
+```text
+session_001_input/
+├── sensors.bag          # Stereo images and IMU, ready for AprilVINS preprocessing
+├── calibration/
+│   ├── cam0.yaml        # Left fisheye intrinsics
+│   ├── cam1.yaml        # Right fisheye intrinsics
+│   └── camera_imu.yaml  # Camera-to-IMU transforms and time offset
+├── frames.csv          # Image timestamps and source-frame correspondence
+├── imu.csv             # IMU timestamps, angular velocity and acceleration
+├── input.json          # Topics, units, counts and calibration references
+└── raw_metadata/       # Original recording metadata and sensor CSV files
+```
+
+| Topic in `sensors.bag` | ROS 1 message type | Data |
+| --- | --- | --- |
+| `/cam0/image_raw/compressed` | `sensor_msgs/CompressedImage` | Left fisheye, grayscale PNG; 1920 × 1920 for a 3840 × 1920 stream |
+| `/cam1/image_raw/compressed` | `sensor_msgs/CompressedImage` | Right fisheye, same dimensions and timestamps as cam0 |
+| `/imu0` | `sensor_msgs/Imu` | Angular velocity in rad/s; acceleration in m/s² |
+
+Images and IMU share a relative SDK clock. The [input-format reference](capture/x5/README.md#6-resulting-input-format) specifies CSV columns, timestamp conventions, and how to recheck a saved package.
 
 ## 3. Run AprilVINS
 
@@ -72,14 +110,14 @@ git clone https://github.com/Zjj587/MILD-AprilVINS.git
 cd MILD-AprilVINS
 ```
 
-The X5 acquisition source is available under [`capture/x5`](capture/x5/README.md). The AprilVINS estimator source and its tested setup commands are not yet included in this checkout. This section will document the estimator's supported environment, dependencies, build steps, and environment checks alongside its source release.
+The X5 acquisition and input-preparation tools are available under [`capture/x5`](capture/x5/README.md). The AprilVINS estimator source and its tested setup commands are not yet included in this checkout. This section will document the estimator's supported environment, dependencies, build steps, and environment checks alongside its source release.
 
 ### 3.2 Process Recordings and Export Trajectories
 
 The processing workflow is:
 
-1. Select the recording and its calibration files.
-2. Prepare and validate the input data.
+1. Select the input directory prepared in Section 2.2.
+2. Load its sensor bag and matching calibration files.
 3. Run AprilVINS with the corresponding configuration.
 4. Export the estimated poses in TUM format and inspect the trajectory visualization.
 
