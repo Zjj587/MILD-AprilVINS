@@ -185,6 +185,7 @@ The [paper](https://arxiv.org/abs/2610.09857) reports millimeter-level SE(3)-ali
 | Input package validation fails | Run `python3 capture/x5/check_input.py INPUT_DIR`. Prepare a new package if files or calibration have changed. |
 | AprilTag library not found | Build `third_party/apriltag`; use `--apriltag-library /path/to/libapriltag.so` for a non-default build directory. |
 | No tags detected | Use `tagCustom48h12`, retain the full pattern, and check focus, exposure, and visibility in the unstitched views. |
+| IMU gap exceeds 0.05 s | Inspect the reported interval in `imu.csv` and the original recording. Check USB stability and use a recording with continuous IMU data. |
 | Tag map is disconnected | Include repeated views of multiple tags together so the recording connects the map. |
 | Insufficient visual poses or a gap over 3 s | Keep a fixed tag in view more often and avoid motion blur or severe occlusion. |
 | An optimization stage fails | Inspect `work/stages/stage*/solver.log` and `failure.json`, if present. Check print scale, calibration, and sensor synchronization. |

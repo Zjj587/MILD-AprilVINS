@@ -14,9 +14,33 @@ from capture.x5.input_format import FRAME_FIELDS, IMAGE_TOPICS, IMU_FIELDS, read
 from .detector import TagDetector
 
 
+def load_imu(path):
+    """Check gaps in integer nanoseconds before converting solver times to seconds."""
+    rows = read_csv(path, IMU_FIELDS)
+    time_ns = np.array([int(row["timestamp_ns"]) for row in rows], dtype=np.int64)
+    if len(time_ns) < 2 or np.any(np.diff(time_ns) <= 0):
+        raise ValueError("At least two strictly increasing IMU timestamps are required")
+    gaps_ns = np.diff(time_ns)
+    gap_index = int(np.argmax(gaps_ns))
+    max_gap_ns = int(gaps_ns[gap_index])
+    if max_gap_ns > 50_000_000:
+        raise ValueError(
+            f"IMU gap of {max_gap_ns * 1e-9:.9f} s at input time "
+            f"{time_ns[gap_index] * 1e-9:.9f}–{time_ns[gap_index + 1] * 1e-9:.9f} s "
+            "exceeds 0.05 s; check the recording"
+        )
+    imu = {
+        "t": time_ns.astype(np.float64) * 1e-9,
+        "gyro": np.array([[float(row[key]) for key in ("wx", "wy", "wz")] for row in rows]),
+        "acc": np.array([[float(row[key]) for key in ("ax", "ay", "az")] for row in rows]),
+    }
+    return imu, max_gap_ns * 1e-9
+
+
 def extract(directory, output, library, threads=4):
     started = time.monotonic()
     print("Checking sensor package...", flush=True)
+    imu, max_gap = load_imu(directory / "imu.csv")
     validation = check_input(directory)
     manifest = json.loads((directory / "input.json").read_text())
     for camera in (0, 1):
@@ -33,15 +57,6 @@ def extract(directory, output, library, threads=4):
     frame_ns = [int(row["timestamp_ns"]) for row in frames]
     if len(frames) < 10:
         raise ValueError("At least 10 synchronized stereo frames are required")
-    rows = read_csv(directory / "imu.csv", IMU_FIELDS)
-    imu = {
-        "t": np.array([int(row["timestamp_ns"]) for row in rows], dtype=np.float64) * 1e-9,
-        "gyro": np.array([[float(row[key]) for key in ("wx", "wy", "wz")] for row in rows]),
-        "acc": np.array([[float(row[key]) for key in ("ax", "ay", "az")] for row in rows]),
-    }
-    max_gap = float(np.max(np.diff(imu["t"])))
-    if max_gap > 0.05:
-        raise ValueError(f"IMU gap of {max_gap:.6f} s exceeds 0.05 s; check the recording")
     frame_index = {stamp: index for index, stamp in enumerate(frame_ns)}
     detections = []
     detector = TagDetector(library, threads=threads)

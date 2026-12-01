@@ -36,7 +36,7 @@ Tag count is not fixed. A single tag can define the map when it remains well obs
 
 ## Processing steps
 
-1. **Validate and detect.** Check the bag, CSV timestamps and calibration hashes. Detect tags in both views using the bundled AprilTag detector, with decimation 2, edge refinement, and at most one corrected bit.
+1. **Validate and detect.** Check IMU gaps before reading the image bag, then validate the bag, CSV timestamps and calibration hashes. Detect tags in both views using the bundled AprilTag detector, with decimation 2, edge refinement, and at most one corrected bit.
 2. **Initialize geometry.** Lift fisheye corners onto a virtual pinhole plane and solve square PnP. Retain observations with reprojection RMSE at most 3 pixels. Build a co-observation graph, select its best-supported tag as the anchor, refine a visual bundle, and estimate body poses. Per-frame visual estimates must converge with reprojection RMSE at most 4 pixels.
 3. **Optimize jointly.** Use midpoint IMU preintegration and first-order bias corrections to optimize body poses, velocities, constant gyro/accelerometer biases, gravity and tag poses. All detections passing the Hamming filter enter the joint objective under a soft-L1 loss. The visual pose gates in step 2 control initialization and pose priors; these estimates come from the same images, not independent ground truth.
 4. **Check convergence and export.** Run the three fixed [policies](config/), progressing from the initial IMU weights to tighter constraints. Keep the last converged stage; stop at the first nonconverged stage. Re-express the selected trajectory and map in the refined anchor tag frame.

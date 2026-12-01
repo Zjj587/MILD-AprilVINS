@@ -15,11 +15,40 @@ from scipy.spatial.transform import Rotation
 from aprilvins import camera_model as model
 from aprilvins.detector import ImageU8, TagDetector
 from aprilvins.initialize import pnp
+from aprilvins.input import load_imu
 from aprilvins.joint_estimator import preintegrate, interp_reference
 from aprilvins.pipeline import export_anchor_frame, run_stages
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class InputTests(unittest.TestCase):
+    def test_exact_50ms_imu_gap_is_accepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "imu.csv"
+            path.write_text(
+                "timestamp_ns,wx,wy,wz,ax,ay,az\n"
+                "5000000000,0,0,0,0,0,9.80665\n"
+                "5050000000,0,0,0,0,0,9.80665\n"
+            )
+            imu, max_gap = load_imu(path)
+            self.assertEqual(max_gap, 0.05)
+            np.testing.assert_allclose(imu["t"], [5.0, 5.05], atol=1e-12)
+            np.testing.assert_allclose(imu["acc"][:, 2], 9.80665)
+
+    def test_imu_gaps_above_50ms_report_the_interval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "imu.csv"
+            for gap_ns in (50_000_001, 98_000_000):
+                with self.subTest(gap_ns=gap_ns):
+                    path.write_text(
+                        "timestamp_ns,wx,wy,wz,ax,ay,az\n"
+                        "5000000000,0,0,0,0,0,9.80665\n"
+                        f"{5000000000 + gap_ns},0,0,0,0,0,9.80665\n"
+                    )
+                    with self.assertRaisesRegex(ValueError, "input time 5.000000000.*exceeds 0.05 s"):
+                        load_imu(path)
 
 
 class GeometryTests(unittest.TestCase):
