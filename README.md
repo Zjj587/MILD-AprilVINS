@@ -19,14 +19,21 @@ This repository guides readers through AprilTag setup, Insta360 X5 recording, an
 
 ### 2.1 Set Up AprilTags
 
-Use [Prepare AprilTags](https://mild-web.github.io/#print-apriltags) on the project website to generate printable tags.
+Use four **`tagCustom48h12`** tags with IDs **0–3** for the default setup.
 
-This part of the guide covers:
+**[Download the four-tag A4 PDF](assets/apriltags/tagCustom48h12_count_00004_A4.pdf)** — one tag per page, produced by the same generator used on the project website.
 
-- Tag family, IDs, and the physical dimensions used by the estimator.
-- Printing at actual size and checking the measured tag dimensions.
-- Tag count and workspace layout for the reference setup.
-- Visibility checks before recording a demonstration.
+1. **Prepare the PDF.** Use the download above, or open [Prepare AprilTags](https://mild-web.github.io/#print-apriltags), leave **Tag count** at **4**, and click **Generate PDF**. To print a different number of tags, change **Tag count**; IDs start at 0.
+2. **Print at actual size.** Use A4 paper and select **100% / Actual size** in the print dialog. Turn off **Fit to page** or other automatic scaling, and keep the complete tag pattern uncropped. Check the printed dimensions below before recording.
+3. **Place the tags.** Mount them on small stands or attach them to flat, fixed surfaces around the workspace. Keep them flat and stationary throughout the recording. Check that tags remain in the camera's field of view over the intended motion, including near the manipulation area.
+
+| Dimension | Expected value at 100% print scale |
+| --- | --- |
+| Complete printed tag pattern | 180 × 180 mm |
+| Central detection border | 108 × 108 mm |
+| Tag side length used for pose estimation | **0.108 m** |
+
+The detector uses the central detection border to define tag size. Verify the physical print scale before collecting data so that the printed geometry matches the size used for pose estimation.
 
 ### 2.2 Set Up Insta360 X5 and Record
 
