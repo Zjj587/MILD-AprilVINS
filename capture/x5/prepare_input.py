@@ -12,8 +12,8 @@ import shutil
 import subprocess
 
 from check_recording import check_recording
-from input_format import (CALIBRATION_FILES, FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
-                          IMU_FIELDS, IMU_TOPIC, calibration_info,
+from input_format import (FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
+                          IMU_FIELDS, IMU_TOPIC, calibration_files, calibration_info,
                           dependency_error, increasing, milliseconds_to_ns,
                           nanoseconds_to_ms, read_csv)
 
@@ -164,6 +164,7 @@ def prepare(recording, calibration, output, maximum=0):
     if any((f["width"] // 2, f["height"]) != size for f in frames):
         raise ValueError("Image dimensions changed within the recording")
     info = calibration_info(calibration, size)
+    files = calibration_files(calibration)
     imu = [{"sdk_ns": milliseconds_to_ns(row["timestamp"]),
             "gyro": [float(row[k]) for k in ("gx", "gy", "gz")],
             "acc": [float(row[k]) * 9.80665 for k in ("ax", "ay", "az")]}
@@ -188,7 +189,7 @@ def prepare(recording, calibration, output, maximum=0):
     output.mkdir(parents=True, exist_ok=False)
     try:
         (output / "calibration").mkdir()
-        for name in CALIBRATION_FILES:
+        for name in files:
             shutil.copyfile(calibration / name, output / "calibration" / name)
         (output / "raw_metadata").mkdir()
         for name in ("session.txt", "preview_param.txt", "video_packets.csv", "exposure.csv", "imu.csv"):
@@ -202,7 +203,7 @@ def prepare(recording, calibration, output, maximum=0):
                      **dict(zip(IMU_FIELDS[1:], s["gyro"] + s["acc"]))} for s in imu]
         write_csv(output / "imu.csv", IMU_FIELDS, imu_rows)
         manifest = {"format": FORMAT, "bag": "sensors.bag", "frames": "frames.csv", "imu": "imu.csv",
-                    "calibration": {name: "calibration/" + name for name in CALIBRATION_FILES},
+                    "calibration": {name: "calibration/" + name for name in files},
                     "image_topics": list(IMAGE_TOPICS), "imu_topic": IMU_TOPIC,
                     "image_width": size[0], "image_height": size[1], "image_encoding": "mono8; png compressed",
                     "stereo_frames": len(frames), "imu_samples": len(imu),
@@ -212,7 +213,7 @@ def prepare(recording, calibration, output, maximum=0):
                              "imu_source": "SDK IMU timestamp", "td_s": info["td_s"], "td_applied": False},
                     "trimmed_unbracketed_frames": before - len(frames), "frame_limit": maximum or None,
                     "source_warnings": raw["warnings"],
-                    "calibration_sha256": {name: hashlib.sha256((calibration / name).read_bytes()).hexdigest() for name in CALIBRATION_FILES}}
+                    "calibration_sha256": {name: hashlib.sha256((calibration / name).read_bytes()).hexdigest() for name in files}}
         (output / "input.json").write_text(json.dumps(manifest, indent=2) + "\n")
         from check_input import check_input
         check_input(output)

@@ -15,6 +15,8 @@
 
 This repository guides readers through AprilTag setup, Insta360 X5 recording, and AprilVINS processing to reproduce the paper's reported millimeter-level localization results under the corresponding experimental conditions.
 
+We also release the [Insta360 X5 reference calibration](capture/x5/calibration/x5_1920/README.md): dual-fisheye camera intrinsics, camera–IMU extrinsics, the pipeline's time-offset setting, and IMU noise parameters measured from a two-hour static recording. The files include their source reports and can be used directly with the input-preparation tools below.
+
 ## 2. Prepare Your Data
 
 ### 2.1 Set Up AprilTags
@@ -61,14 +63,14 @@ python3 capture/x5/check_recording.py "$DATA_ROOT/session_001" --probe-video
 
 Use a new session directory each time. `--duration 0` records until **Ctrl-C**. The recorder requests both sensors without in-camera stitching and preserves the SDK data and timestamps.
 
-Next, prepare the **sensor input for AprilVINS**. Install the conversion dependencies once, and point `CALIBRATION_DIR` to the calibration for your camera and recording mode. It must contain `cam0.yaml`, `cam1.yaml`, and `camera_imu.yaml`; see the [calibration format](capture/x5/README.md#calibration-files).
+Next, prepare the **sensor input for AprilVINS**. Install the conversion dependencies once. The command below uses our included [X5 reference calibration](capture/x5/calibration/x5_1920/README.md) for unstitched 3840 × 1920 video. For another calibrated setup, point `CALIBRATION_DIR` to your own files; see the [calibration format](capture/x5/README.md#calibration-files). Verify calibration on your device when reproducing accuracy-sensitive results.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r capture/x5/requirements-input.txt
 
-export CALIBRATION_DIR="/absolute/path/to/your/x5-calibration"
+export CALIBRATION_DIR="$PWD/capture/x5/calibration/x5_1920"
 python3 capture/x5/prepare_input.py "$DATA_ROOT/session_001" \
   --calibration-dir "$CALIBRATION_DIR" \
   --out "$DATA_ROOT/session_001_input"
@@ -84,7 +86,8 @@ session_001_input/
 ├── calibration/
 │   ├── cam0.yaml        # Left fisheye intrinsics
 │   ├── cam1.yaml        # Right fisheye intrinsics
-│   └── camera_imu.yaml  # Camera-to-IMU transforms and time offset
+│   ├── camera_imu.yaml  # Camera-to-IMU transforms and time offset
+│   └── imu.yaml         # Measured IMU noise parameters, when supplied
 ├── frames.csv          # Image timestamps and source-frame correspondence
 ├── imu.csv             # IMU timestamps, angular velocity and acceleration
 ├── input.json          # Topics, units, counts and calibration references
@@ -140,7 +143,7 @@ This section will cover missing input files, timestamp or synchronization proble
 | Component | License |
 | --- | --- |
 | AprilVINS and other project code, unless separately marked | [GNU GPL v3](LICENSE) |
-| X5 capture tools under `capture/x5/`, including their source, tests, build files, and documentation | [MIT](capture/x5/LICENSE) |
+| X5 tools under `capture/x5/`, including source, tests, calibration files, and documentation | [MIT](capture/x5/LICENSE) |
 | Insta360 CameraSDK, obtained separately | [Insta360 SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734) |
 
 The X5 capture tool is a separate executable that writes recording files for later processing. Its MIT license covers our capture code; it does not license the external CameraSDK. Obtain the SDK directly from Insta360 and use it under the vendor's terms.

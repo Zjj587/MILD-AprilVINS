@@ -7,8 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from input_format import (CALIBRATION_FILES, FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
-                          IMU_FIELDS, IMU_TOPIC, calibration_info,
+from input_format import (FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
+                          IMU_FIELDS, IMU_TOPIC, calibration_files, calibration_info,
                           dependency_error, increasing, milliseconds_to_ns, read_csv)
 
 
@@ -40,7 +40,10 @@ def check_input(directory):
     info = calibration_info(root / "calibration", size)
     if info["td_s"] != manifest["time"]["td_s"]:
         raise ValueError("Time-offset calibration differs from input.json")
-    for name in CALIBRATION_FILES:
+    files = calibration_files(root / "calibration")
+    if set(manifest["calibration"]) != set(files) or set(manifest["calibration_sha256"]) != set(files):
+        raise ValueError("Calibration manifest does not match the supplied files")
+    for name in files:
         if manifest["calibration"].get(name) != "calibration/" + name:
             raise ValueError("Unexpected calibration path")
         if hashlib.sha256((root / "calibration" / name).read_bytes()).hexdigest() != manifest["calibration_sha256"][name]:

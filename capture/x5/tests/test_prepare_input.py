@@ -156,6 +156,21 @@ class PreparationTests(unittest.TestCase):
             prepare(self.raw, calibration, output)
         self.assertFalse(output.exists())
 
+    def test_optional_imu_noise_is_preserved_and_validated(self):
+        calibration = self.root / "noise-calibration"
+        shutil.copytree(self.calibration, calibration)
+        noise = calibration / "imu.yaml"
+        noise.write_text("%YAML:1.0\n---\nimu_topic: /imu0\nupdate_rate_hz: 500.0\n"
+                         "accelerometer_noise_density: 0.001\naccelerometer_random_walk: 0.0001\n"
+                         "gyroscope_noise_density: 0.0002\ngyroscope_random_walk: 0.00002\n")
+        output = self.root / "with-noise"
+        manifest = prepare(self.raw, calibration, output)
+        self.assertEqual(manifest["calibration"]["imu.yaml"], "calibration/imu.yaml")
+        self.assertEqual(noise.read_bytes(), (output / "calibration/imu.yaml").read_bytes())
+        noise.write_text(noise.read_text().replace("update_rate_hz: 500.0", "update_rate_hz: -1.0"))
+        with self.assertRaisesRegex(ValueError, "update_rate_hz"):
+            prepare(self.raw, calibration, self.root / "bad-noise")
+
     def test_split_callback_timing_must_be_unambiguous(self):
         frame = {"pkt_pos": 0, "pkt_size": 30, "pict_type": "I", "width": 64, "height": 32}
         packets = [{"size": 10, "sdk_timestamp": 1000}, {"size": 20, "sdk_timestamp": 1000}]

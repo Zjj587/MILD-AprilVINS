@@ -1,0 +1,25 @@
+%YAML:1.0
+---
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
+model_type: POLYFISHEYE
+camera_name: mild_x5_cam0_polyfisheye_1920
+image_width: 1920
+image_height: 1920
+projection_parameters:
+   k2: -1.1012059244970310e-01
+   k3: 4.4291505521327224e-01
+   k4: -6.7695043181724757e-01
+   k5: 5.5843339840052997e-01
+   k6: -2.1101869481220892e-01
+   k7: 2.6044841564171233e-02
+   p1: 0.
+   p2: 0.
+   A11: 5.2030764485708676e+02
+   A12: 3.3977331145710649e-01
+   A22: 5.2051304684067259e+02
+   u0: 9.6188475406007410e+02
+   v0: 9.4301413139346312e+02
+   isFast: 0
+   numDiff: 3000
+   maxIncidentAngle: 120

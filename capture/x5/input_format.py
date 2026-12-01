@@ -12,6 +12,14 @@ FRAME_FIELDS = ["frame_index", "timestamp_ns", "sdk_timestamp_ms", "packet_index
                 "packet_count", "byte_offset", "byte_size"]
 IMU_FIELDS = ["timestamp_ns", "wx", "wy", "wz", "ax", "ay", "az"]
 CALIBRATION_FILES = ("cam0.yaml", "cam1.yaml", "camera_imu.yaml")
+OPTIONAL_CALIBRATION_FILES = ("imu.yaml",)
+IMU_NOISE_FIELDS = ("accelerometer_noise_density", "accelerometer_random_walk",
+                    "gyroscope_noise_density", "gyroscope_random_walk")
+
+
+def calibration_files(directory):
+    return CALIBRATION_FILES + tuple(name for name in OPTIONAL_CALIBRATION_FILES
+                                    if (Path(directory) / name).is_file())
 
 
 def milliseconds_to_ns(value):
@@ -89,7 +97,24 @@ def calibration_info(directory, image_size=None):
             storage.release()
     if sizes[0] != sizes[1]:
         raise ValueError("Both cameras must use matching split-image dimensions")
-    return {"image_width": sizes[0][0], "image_height": sizes[0][1], "td_s": td}
+    result = {"image_width": sizes[0][0], "image_height": sizes[0][1], "td_s": td}
+    noise_path = directory / "imu.yaml"
+    if noise_path.exists():
+        storage = cv2.FileStorage(str(noise_path), cv2.FILE_STORAGE_READ)
+        try:
+            if not storage.isOpened() or storage.getNode("imu_topic").string() != IMU_TOPIC:
+                raise ValueError("imu.yaml: expected IMU topic " + IMU_TOPIC)
+            noise = {}
+            for key in ("update_rate_hz",) + IMU_NOISE_FIELDS:
+                node = storage.getNode(key)
+                value = node.real()
+                if node.empty() or not np.isfinite(value) or value <= 0:
+                    raise ValueError("imu.yaml: " + key + " must be finite and positive")
+                noise[key] = value
+            result["imu_noise"] = noise
+        finally:
+            storage.release()
+    return result
 
 
 def dependency_error(error):

@@ -1,0 +1,69 @@
+{
+  "profile": "mild-x5-polyfisheye-1920",
+  "camera": "Insta360 X5",
+  "capture_mode": {
+    "sensors": "both",
+    "in_camera_stitching": false,
+    "combined_image_size": [
+      3840,
+      1920
+    ],
+    "image_size_per_camera": [
+      1920,
+      1920
+    ],
+    "nominal_video_rate_hz": 30,
+    "nominal_imu_rate_hz": 500
+  },
+  "frame_convention": "cam0 is the left half; cam1 is the right half; p_imu = body_T_camN * p_camN",
+  "camera_model": "POLYFISHEYE",
+  "shared_pipeline_td_s": -0.00886767,
+  "separate_camera_kalibr_offsets_s": {
+    "cam0": -0.008867670241278916,
+    "cam1": 0.0011601897042425122
+  },
+  "calibration_notes": [
+    "Camera model coefficients and pipeline transforms retain their reference values; camera_name metadata was corrected to distinguish the two views.",
+    "Kalibr reports describe separate-camera omni-radtan calibration sessions. Their residuals do not measure the error of the released POLYFISHEYE model.",
+    "The pipeline uses a shared image time offset. Per-camera calibration offsets are provenance and are not automatically applied to synchronized stereo frames.",
+    "IMU noise parameters describe continuous-time noise estimated from 3614776 samples over 7200.121 seconds; no estimator noise inflation is included.",
+    "IMU scale factors, axis misalignment and temperature calibration are not included."
+  ],
+  "sources": [
+    {
+      "role": "cam0_intrinsics",
+      "source_file": "cam0_poly_gwl_1920.yaml",
+      "sha256": "c2b76e839596c646f345e7e90c5150bb2299ee6fc5740e7c1c81071ebbc9e20f"
+    },
+    {
+      "role": "cam1_intrinsics",
+      "source_file": "cam1_poly_gwl_1920.yaml",
+      "sha256": "383834007b448e9494773a5a014f9cd3bd3e53b35b192886fedb4179044546a6"
+    },
+    {
+      "role": "aprilvins_extrinsics_and_shared_td",
+      "source_file": "analemma_offline_localizer.yaml",
+      "sha256": "4840440c24b3a8f580e55be3aed12503aca09153d11364a4c6818332b2581d37"
+    },
+    {
+      "role": "imu_noise",
+      "source_file": "imu_kalibr.yaml",
+      "sha256": "6294456f5b9a6f41d3081c891e7155db12d794efeec08ac66d98fad3b6a532d8"
+    },
+    {
+      "role": "kalibr_cam0_report",
+      "source_file": "cam001_imu_kalibr_10hz_imu250hz-results-imucam.txt",
+      "sha256": "f3268f4712719f0bcd85a28fa25ee5e2ac6b4219a4b94823fa85d7cd4c137b86"
+    },
+    {
+      "role": "kalibr_cam1_report",
+      "source_file": "cam002_imu_kalibr_10hz_imu250hz-results-imucam.txt",
+      "sha256": "1007313c234cc51062d3a2d81176edbb7fbad854d9aebea59a9196a799325604"
+    },
+    {
+      "role": "imu_allan_report",
+      "source_file": "imu_calibration_report.txt",
+      "sha256": "2a775c138f26c2087b337b0310c475d4abd2a0a5cfc720f664a7722ef4a140d3"
+    }
+  ]
+}

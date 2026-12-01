@@ -1,0 +1,29 @@
+%YAML:1.0
+---
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
+# AprilVINS reference configuration: p_imu = body_T_camN * p_camN.
+# Translations are in meters. See README.md for source timing conventions.
+
+body_T_cam0: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [0.00415117000, 0.99998664000, 0.00308052000, -0.00096685355,
+          -0.00827946000, 0.00311481000, -0.99996088000, -0.01625447539,
+          -0.99995711000, 0.00412550000, 0.00829228000, 0.01692648075,
+          0.0, 0.0, 0.0, 1.0]
+
+body_T_cam1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [-0.00594180000, 0.99997546000, 0.00370952000, -0.00556727014,
+          0.01141789000, -0.00364150000, 0.99992818000, 0.00411327589,
+          0.99991716000, 0.00598373000, -0.01139597000, 0.01285354025,
+          0.0, 0.0, 0.0, 1.0]
+
+# Shared image-clock setting used by the reference AprilVINS pipeline.
+# t_imu = t_image + td; preparation preserves this setting without applying it.
+# Separate-camera Kalibr fits have their own offsets; see provenance.json.
+td: -0.00886767

@@ -132,7 +132,7 @@ python3 -m pip install -r capture/x5/requirements-input.txt
 
 ### Calibration files
 
-Set `CALIBRATION_DIR` to a directory containing the following three **OpenCV YAML** files for your camera and recording mode:
+The repository includes an [X5 reference calibration](calibration/x5_1920/README.md) with real camera-model parameters, camera–IMU transforms, timing, and IMU noise measurements. Use it for the reference setup, or provide your own device calibration in `CALIBRATION_DIR`. The three required **OpenCV YAML** files are:
 
 | File | Required contents |
 | --- | --- |
@@ -140,16 +140,18 @@ Set `CALIBRATION_DIR` to a directory containing the following three **OpenCV YAM
 | `cam1.yaml` | Intrinsics for the **right half**, using the same model and native image dimensions. |
 | `camera_imu.yaml` | `body_T_cam0` and `body_T_cam1` as 4 × 4 `!!opencv-matrix` rigid transforms, plus `td` in seconds. |
 
+The included profile also provides **`imu.yaml`**. When present, it is checked, copied to the output, and included in the calibration hashes. It contains `imu_topic`, `update_rate_hz`, `accelerometer_noise_density`, `accelerometer_random_walk`, `gyroscope_noise_density`, and `gyroscope_random_walk`. See the [profile guide](calibration/x5_1920/README.md#imu-noise-parameters) for values and units. The file is optional for sensor-bag preparation; the estimator uses the noise parameters when configuring its inertial model.
+
 The projection parameters are `k2`, `k3`, `k4`, `k5`, `k6`, `k7`, `p1`, `p2`, `A11`, `A12`, `A22`, `u0`, and `v0`. Retain the full camera-model files, including any additional model settings. For the requested 3840 × 1920 stream, each camera calibration must describe a 1920 × 1920 image. The converter does not resize or rectify the images.
 
 `body_T_camN` maps a point from camera N into the IMU frame (`T_imu_cam`); translations are in meters. `td` follows the estimator convention `t_imu = t_image + td` and must be calibrated using the same SDK video timestamp convention as this converter. If your calibration tool exports `T_cam_imu`, invert that transform before using it here. Match camera numbering and IMU axes to the recording; the converter preserves the SDK's IMU axes.
 
-These files must come from the calibration of your setup. Vendor preview metadata, identity transforms, or parameters from an unrelated device do not replace calibration. The estimator's calibration workflow will accompany its source release.
+The reference profile targets unstitched dual-fisheye video with the original crop and image dimensions. Verify the calibration for accuracy-sensitive work with another device or recording mode. Vendor preview metadata does not replace camera calibration. The [profile guide](calibration/x5_1920/README.md) records the source fits and the shared time-offset convention used by the pipeline.
 
 ### Convert a recording
 
 ```bash
-export CALIBRATION_DIR="/absolute/path/to/your/x5-calibration"
+export CALIBRATION_DIR="$PWD/capture/x5/calibration/x5_1920"
 python3 capture/x5/prepare_input.py "$DATA_ROOT/session_001" \
   --calibration-dir "$CALIBRATION_DIR" \
   --out "$DATA_ROOT/session_001_input"
@@ -177,7 +179,8 @@ session_001_input/
 ├── calibration/
 │   ├── cam0.yaml
 │   ├── cam1.yaml
-│   └── camera_imu.yaml
+│   ├── camera_imu.yaml
+│   └── imu.yaml             # Included when supplied, as in the reference profile
 ├── frames.csv
 ├── imu.csv
 ├── input.json
@@ -237,6 +240,6 @@ python3 capture/x5/tests/test_prepare_input.py -v
 
 ## License
 
-The source, tests, build files, USB rule, and documentation in `capture/x5/` are licensed under the [MIT License](LICENSE). This directory is separately licensed from the GPLv3 project code. The recorder runs as an independent executable and exchanges recording files with the processing pipeline; it does not link against the AprilVINS estimator.
+The source, tests, build files, USB rule, calibration assets, and documentation in `capture/x5/` are licensed under the [MIT License](LICENSE). This directory is separately licensed from the GPLv3 project code. The recorder runs as an independent executable and exchanges recording files with the processing pipeline; it does not link against the AprilVINS estimator.
 
 Insta360 CameraSDK is an external dependency governed by the [vendor's SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734). The MIT license grants no rights to the SDK. Obtain it through your own Insta360 account; the SDK headers, libraries, and vendor examples are not included in this repository.
