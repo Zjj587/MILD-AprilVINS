@@ -19,11 +19,9 @@ This repository guides readers through AprilTag setup, Insta360 X5 recording, an
 
 ### 2.1 Set Up AprilTags
 
-Use four **`tagCustom48h12`** tags with IDs **0–3** for the default setup.
+Print **`tagCustom48h12`** tags with the **[AprilTag PDF generator](https://mild-web.github.io/#print-apriltags)**. Choose the number of tags to suit your setup.
 
-**[Download the four-tag A4 PDF](assets/apriltags/tagCustom48h12_count_00004_A4.pdf)** — one tag per page, produced by the same generator used on the project website.
-
-1. **Prepare the PDF.** Use the download above, or open [Prepare AprilTags](https://mild-web.github.io/#print-apriltags), leave **Tag count** at **4**, and click **Generate PDF**. To print a different number of tags, change **Tag count**; IDs start at 0.
+1. **Choose a quantity and generate the PDF.** Set **Tag count** to the number you need and click **Generate PDF**. Tags receive consecutive IDs starting at 0, with one tag per A4 page.
 2. **Print at actual size.** Use A4 paper and select **100% / Actual size** in the print dialog. Turn off **Fit to page** or other automatic scaling, and keep the complete tag pattern uncropped. Check the printed dimensions below before recording.
 3. **Place the tags.** Mount them on small stands or attach them to flat, fixed surfaces around the workspace. Keep them flat and stationary throughout the recording. Check that tags remain in the camera's field of view over the intended motion, including near the manipulation area.
 
@@ -34,6 +32,8 @@ Use four **`tagCustom48h12`** tags with IDs **0–3** for the default setup.
 | Tag side length used for pose estimation | **0.108 m** |
 
 The detector uses the central detection border to define tag size. Verify the physical print scale before collecting data so that the printed geometry matches the size used for pose estimation.
+
+The paper's four-tag demonstration uses IDs **0–3**. Its [example PDF](assets/apriltags/tagCustom48h12_count_00004_A4.pdf) is available for reproducing that setup.
 
 ### 2.2 Set Up Insta360 X5 and Record
 
