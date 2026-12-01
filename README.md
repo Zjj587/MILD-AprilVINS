@@ -10,19 +10,6 @@
 Official toolkit for AprilTag-assisted visual-inertial localization, with
 Insta360 X5 capture, calibration, tag printing, and trajectory export.
 
-## Release status
-
-Checked items are publicly available.
-
-- [x] Paper and project website.
-- [x] Supplementary video and trajectory comparisons.
-- [x] AprilTag printing tool on the project website.
-- [x] Public repository with a GPLv3 license.
-- [ ] AprilVINS source code and installation instructions.
-- [ ] X5 capture, calibration, and preprocessing tools.
-- [ ] Minimal runnable example with TUM trajectory export.
-- [ ] MILD dataset and evaluation scripts.
-
 ## Intended workflow
 
 1. Print AprilTags and verify their physical dimensions.
