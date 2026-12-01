@@ -59,8 +59,6 @@ python3 capture/x5/check_recording.py "$DATA_ROOT/session_001" --probe-video
 
 Use a new session directory each time. `--duration 0` records until **Ctrl-C**. The recorder requests both sensors without in-camera stitching and preserves the SDK data and timestamps. The guide covers dependencies, USB permissions, output formats, and timestamp checks.
 
-**Validation:** the standalone recorder builds against CameraSDK 2.1.1.1, and offline tests plus a historical-recording check have passed with the legacy timestamp warning documented in the guide. A fresh recording with this version has not been tested on hardware. Camera/IMU calibration and time alignment are separate processing steps; this tool does not generate calibration files or establish localization accuracy.
-
 ## 3. Run AprilVINS
 
 ### 3.1 Get the Code and Configure the Environment

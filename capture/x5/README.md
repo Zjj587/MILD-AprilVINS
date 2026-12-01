@@ -2,18 +2,16 @@
 
 `x5_capture` saves the X5's USB preview bitstream, IMU samples, exposure metadata, and packet timestamps to a Linux computer. It uses the acquisition route from the MILD collection tools, with a standalone build and no ROS dependency. Run it from the command line; it does not open a live-view window or start an SD-card recording.
 
-The source has been built against **CameraSDK 2.1.1.1 on Ubuntu 20.04 x86_64 with GCC 9.4**. Offline tests cover file writing, timestamp precision, input checks, and recording validation. **This standalone version has not been tested with a connected X5.** The remaining device checks are discovery, acceptance of the requested settings, and sustained video/IMU/exposure delivery through a clean stop.
-
 ## 1. Get the SDK and build
 
-You need Linux x86_64, a C++17 compiler (GCC 9 or newer), CMake 3.16 or newer, and Python 3.8 or newer. Install FFmpeg for the optional video probe and playback. On Ubuntu, the system packages are:
+This module targets **Insta360 CameraSDK 2.1.1.1 for Linux x86_64**. You also need a C++17 compiler (GCC 9 or newer), CMake 3.16 or newer, and Python 3.8 or newer. Install FFmpeg for the optional video probe and playback. On Ubuntu, the system packages are:
 
 ```bash
 sudo apt update
 sudo apt install build-essential cmake python3 ffmpeg
 ```
 
-Obtain the Linux **Camera SDK** through [Insta360's SDK application](https://www.insta360.com/sdk/apply). The vendor sends download access after approval. Extract it outside this repository. This recorder uses CameraSDK; MediaSDK is not needed for raw capture. Insta360's current [SDK guide](https://onlinemanual.insta360.com/developer/en-us/resource/sdk) lists Ubuntu 22.04 x86_64 for current releases; the build verified here uses the older package identified above.
+Obtain the Linux **Camera SDK** through [Insta360's SDK application](https://www.insta360.com/sdk/apply). The vendor sends download access after approval. Extract it outside this repository. This recorder uses CameraSDK; MediaSDK is not needed for raw capture. Consult the vendor's [SDK guide](https://onlinemanual.insta360.com/developer/en-us/resource/sdk) for the platform requirements of your SDK release.
 
 Get this repository if you have not already cloned it:
 
@@ -107,23 +105,21 @@ Use the `.h265` filename when that is what the camera produced. Preserve the ori
 
 SDK timestamps and sensor values are saved in their native representation and units. `host_time_ns` is the computer's Unix time in nanoseconds at callback handling, not the sensor exposure time. The writer preserves double precision and performs no clock alignment, resampling, or IMU-axis conversion. A packet callback is not guaranteed to represent exactly one decoded frame, so packet counts alone do not establish frame rate or temporal coverage.
 
-Some recordings from the earlier collection tool contain exposure timestamps rounded to six significant digits. The checker reports repeated exposure timestamps as a warning. The new writer avoids that precision loss; it cannot recover precision already lost in older CSV files. Such warnings must be resolved in the timestamp-processing stage before using the data for alignment.
+If the checker reports repeated exposure timestamps, inspect their precision before time alignment. Preserve the original timestamp values when copying or converting CSV files; reformatting a rounded value cannot recover its lost precision.
 
 Camera intrinsics, camera-to-IMU extrinsics, and the time-offset calibration must match the device and image mode used for estimation. `preview_param.txt` preserves vendor metadata; it is not a substitute for that calibration. Raw recording does not require a robot or a GT trajectory. End-effector evaluation additionally needs the appropriate TCP transform and reference data.
 
 This tool completes raw capture and structural inspection. AprilVINS preprocessing, calibration instructions, and trajectory export will be documented with the estimator release. Passing this check alone does not establish localization accuracy.
 
-## Offline tests without the SDK or a camera
+## Development
 
-The writer and validator can be tested without downloading CameraSDK:
+Run the file-writer and recording-validator tests without linking CameraSDK:
 
 ```bash
 cmake -S capture/x5 -B build/x5-offline -DX5_BUILD_RECORDER=OFF
 cmake --build build/x5-offline --parallel 2
 (cd build/x5-offline && ctest --output-on-failure)
 ```
-
-The tests use synthetic data to check byte preservation, timestamp precision, refusal to overwrite recordings, and detection of damaged or incomplete files. The normal SDK build also tests command-line preflight errors without opening a camera. On 2026-12-01, the validator additionally checked a historical X5 recording containing 109,160 IMU samples and 6,517 video packets: packet sizes matched the 228,080,188-byte H.264 stream, the video probe reported 3840 × 1920, and repeated legacy exposure timestamps were reported as a warning. That check validates the file reader against existing data; it is not a hardware test of this recorder.
 
 ## License
 
