@@ -1,0 +1,61 @@
+# Local data and generated results. Reviewed examples belong in examples/.
+/data/
+/datasets/
+/recordings/
+/runs/
+/outputs/
+/results/
+/local/
+/vendor-sdk/
+
+# Python environments and caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# CMake / C++ / ROS build products.
+build/
+devel/
+install/
+log/
+logs/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.o
+*.a
+*.so
+*.so.*
+
+# Capture and archive files must be reviewed before adding an explicit exception.
+*.bag
+*.bag.active
+*.db3
+*.mcap
+*.insv
+*.h264
+*.mp4
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Local credentials and machine settings.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.vscode/
+.idea/
+.DS_Store
+*~
+*.swp
