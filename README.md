@@ -23,6 +23,13 @@ We also release the [Insta360 X5 reference calibration](capture/x5/calibration/x
 
 ## 2. Prepare Your Data
 
+Clone the repository before following the recording and processing commands:
+
+```bash
+git clone https://github.com/Zjj587/MILD-AprilVINS.git
+cd MILD-AprilVINS
+```
+
 ### 2.1 Set Up AprilTags
 
 Print **`tagCustom48h12`** tags with the **[AprilTag PDF generator](https://mild-web.github.io/#print-apriltags)**. Choose the number of tags to suit your setup.
@@ -44,6 +51,13 @@ The paper's four-tag demonstration uses IDs **0–3**. Its [example PDF](assets/
 ### 2.2 Set Up Insta360 X5 and Record
 
 Use the [X5 capture tool and recording guide](capture/x5/README.md) to save video, IMU samples, exposure metadata, and packet timestamps directly to a Linux computer. The MIT-licensed capture tool builds independently of ROS and AprilVINS.
+
+Use Linux with a C++17 compiler (GCC **9+**), CMake **3.16+**, Python **3.8–3.11**, and FFmpeg. On Ubuntu 20.04 or 22.04, install the system dependencies with:
+
+```bash
+sudo apt update
+sudo apt install build-essential cmake python3 python3-venv python3-pip ffmpeg
+```
 
 CameraSDK is an external dependency. [Apply for the SDK](https://www.insta360.com/sdk/apply), then [sign in to download it](https://www.insta360.com/sdk/record) after approval. Extract the Linux CameraSDK outside this repository and set `CAMERA_SDK_ROOT` to the directory containing `include/` and `lib/`. Build from the repository root:
 
@@ -114,12 +128,7 @@ The commands below run the standalone offline tag–IMU route. It optimizes a co
 
 ### 3.1 Get the Code and Configure the Environment
 
-Get the repository:
-
-```bash
-git clone https://github.com/Zjj587/MILD-AprilVINS.git
-cd MILD-AprilVINS
-```
+Use the repository checkout from [Section 2](#2-prepare-your-data) and run the commands below from its root directory.
 
 The [offline tag–IMU pipeline](aprilvins/README.md) runs on Linux with Python **3.8–3.11**, CMake **3.16+**, and a C compiler. It reads the input package from Section 2.2 directly; ROS and CameraSDK are not required for this processing step.
 

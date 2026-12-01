@@ -5,8 +5,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Literal, Tuple
+from typing import List, Literal, Tuple
 
+import cv2
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
@@ -104,42 +105,27 @@ class PolyFisheye:
 
 
 def parse_poly_yaml(path: Path) -> PolyFisheye:
-    lines = path.read_text(encoding="utf-8").splitlines()
-    camera_name = path.stem
-    pp: Dict[str, float] = {}
-    in_projection = False
-    for raw in lines:
-        line = raw.strip()
-        if not line or line.startswith("%") or line == "---":
-            continue
-        if line.startswith("camera_name:") and camera_name == path.stem:
-            camera_name = line.split(":", 1)[1].strip()
-        if line.startswith("projection_parameters:"):
-            in_projection = True
-            continue
-        if in_projection:
-            if raw and not raw.startswith((" ", "\t")):
-                break
-            if ":" in line:
-                k, v = line.split(":", 1)
-                try:
-                    pp[k.strip()] = float(v.strip())
-                except ValueError:
-                    pass
-    return PolyFisheye(
-        name=camera_name,
-        k2=float(pp["k2"]),
-        k3=float(pp["k3"]),
-        k4=float(pp["k4"]),
-        k5=float(pp["k5"]),
-        k6=float(pp["k6"]),
-        k7=float(pp["k7"]),
-        A11=float(pp["A11"]),
-        A12=float(pp["A12"]),
-        A22=float(pp["A22"]),
-        u0=float(pp["u0"]),
-        v0=float(pp["v0"]),
-    )
+    """Use the same OpenCV YAML reader as sensor-input validation."""
+    path = Path(path)
+    storage = cv2.FileStorage(str(path), cv2.FILE_STORAGE_READ)
+    try:
+        if not storage.isOpened():
+            raise ValueError(f"Cannot read OpenCV YAML calibration: {path}")
+        if storage.getNode("model_type").string() != "POLYFISHEYE":
+            raise ValueError(f"{path}: expected the POLYFISHEYE camera model")
+        projection = storage.getNode("projection_parameters")
+        parameters = {}
+        for key in ("k2", "k3", "k4", "k5", "k6", "k7", "A11", "A12", "A22", "u0", "v0"):
+            node = projection.getNode(key)
+            if node.empty() or not (node.isInt() or node.isReal()):
+                raise ValueError(f"{path}: missing or nonnumeric projection parameter {key}")
+            parameters[key] = node.real()
+            if not np.isfinite(parameters[key]):
+                raise ValueError(f"{path}: non-finite projection parameter {key}")
+        name = storage.getNode("camera_name").string() or path.stem
+        return PolyFisheye(name=name, **parameters)
+    finally:
+        storage.release()
 
 
 def marker_corners(size_m: float) -> np.ndarray:

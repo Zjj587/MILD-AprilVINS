@@ -23,6 +23,32 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class GeometryTests(unittest.TestCase):
+    def test_calibration_comments_and_flow_mapping_preserve_camera_model(self):
+        path = ROOT / "capture/x5/calibration/x5_1920/cam0.yaml"
+        reference = model.parse_poly_yaml(path)
+        source = path.read_text()
+        prefix, projection = source.split("projection_parameters:\n", 1)
+        entries = [line.strip() for line in projection.splitlines() if line.strip()]
+        commented = prefix + "projection_parameters:\n" + "\n".join(
+            "   " + entry + " # calibration coefficient" for entry in entries
+        ) + "\n"
+        flow = prefix + "projection_parameters: { " + ", ".join(entries) + " }\n"
+        with tempfile.TemporaryDirectory() as temp:
+            for name, text in (("commented", commented), ("flow", flow)):
+                with self.subTest(format=name):
+                    candidate = Path(temp) / f"{name}.yaml"
+                    candidate.write_text(text)
+                    self.assertEqual(model.parse_poly_yaml(candidate), reference)
+
+    def test_missing_projection_parameter_is_not_silently_zero(self):
+        source = (ROOT / "capture/x5/calibration/x5_1920/cam0.yaml").read_text()
+        incomplete = "\n".join(line for line in source.splitlines() if not line.strip().startswith("k2:"))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "incomplete.yaml"
+            path.write_text(incomplete + "\n")
+            with self.assertRaisesRegex(ValueError, "projection parameter k2"):
+                model.parse_poly_yaml(path)
+
     def test_fisheye_lift_project_and_square_pose(self):
         camera = model.parse_poly_yaml(ROOT / "capture/x5/calibration/x5_1920/cam0.yaml")
         corners = model.marker_corners(0.108)
