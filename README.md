@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2610.09857"><img src="https://img.shields.io/badge/arXiv-2610.09857-b31b1b.svg" alt="Paper on arXiv"></a>
   <a href="https://mild-web.github.io/"><img src="https://img.shields.io/badge/Project-Website-2563eb.svg" alt="Project website"></a>
-  <a href="https://mild-web.github.io/assets/videos/supplementary/icra_supplementary_video_v8.mp4"><img src="https://img.shields.io/badge/Demo-Video-8b5cf6.svg" alt="Supplementary video"></a>
+  <a href="https://youtu.be/o09cuMD9CmE"><img src="https://img.shields.io/badge/Video-YouTube-ff0000.svg" alt="Video on YouTube"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-64748b.svg" alt="Code license: GPL v3"></a>
 </p>
 
