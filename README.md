@@ -113,30 +113,65 @@ git clone https://github.com/Zjj587/MILD-AprilVINS.git
 cd MILD-AprilVINS
 ```
 
-The X5 acquisition and input-preparation tools are available under [`capture/x5`](capture/x5/README.md). The AprilVINS estimator source and its tested setup commands are not yet included in this checkout. This section will document the estimator's supported environment, dependencies, build steps, and environment checks alongside its source release.
+The [AprilVINS offline pipeline](aprilvins/README.md) runs on Linux with Python **3.8–3.11**, CMake **3.16+**, and a C compiler. It reads the input package from Section 2.2 directly; ROS and CameraSDK are not required for this processing step.
+
+Activate the Python environment from Section 2.2, or create one, then install the processing dependencies and build the included AprilTag detector:
+
+```bash
+# If an environment has not been created yet:
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r aprilvins/requirements.txt
+
+cmake -S third_party/apriltag -B build/apriltag -DCMAKE_BUILD_TYPE=Release
+cmake --build build/apriltag --parallel 2
+python3 -m aprilvins --help
+```
 
 ### 3.2 Process Recordings and Export Trajectories
 
-The processing workflow is:
+From the repository root, select the prepared input and a new output directory:
 
-1. Select the input directory prepared in Section 2.2.
-2. Load its sensor bag and matching calibration files.
-3. Run AprilVINS with the corresponding configuration.
-4. Export the estimated poses in TUM format and inspect the trajectory visualization.
+```bash
+python3 -m aprilvins \
+  --input "$DATA_ROOT/session_001_input" \
+  --output "$DATA_ROOT/session_001_result"
+```
 
-The guide will specify the output coordinate frame, physical reference point, units, and timestamp convention. End-effector output requires the calibrated rigid transform from the estimated camera or IMU/body frame to the robot TCP.
+AprilVINS validates the sensor package, detects tags in both fisheye views, builds a tag map and visual pose initialization, then jointly optimizes the trajectory, tag map, velocity, IMU biases, and gravity. Initialization uses the current recording; no GT, historical trajectory, or pre-surveyed tag map is needed. Keep tags fixed and include views that connect them through overlapping observations.
 
-Processing commands and example outputs will be added with the runnable pipeline.
+The result directory contains:
+
+```text
+session_001_result/
+├── trajectory.tum  # Estimated IMU/body poses
+├── tag_map.json    # Refined tag poses in the same coordinate frame
+├── report.json     # Convergence, timing, calibration and input provenance
+└── work/           # Detections, visual initialization and per-stage solver logs
+```
+
+Each TUM row is `timestamp tx ty tz qx qy qz qw`. Translation is in **meters**; the pose maps the **IMU/body frame into the anchor tag frame**. Timestamps are the input package's relative device timestamps in seconds, not Unix time. The output interval is at most **0.1 s** (approximately 10 Hz); processing is offline, and its wall time is recorded separately. End-effector output requires your calibrated body-to-TCP transform: `T_anchor_tcp = T_anchor_body × T_body_tcp`.
+
+The optimizer first refines the solution with stricter convergence tolerances, then tightens the IMU constraints. It exports the last converged stage and stops if a later stage fails to converge. A run whose first stage does not converge returns an error instead of a final trajectory. See the [method and output reference](aprilvins/README.md) for the fixed policies and intermediate files.
 
 #### Check the Reproduction Result
 
-The [paper](https://arxiv.org/abs/2610.09857) reports millimeter-level SE(3)-aligned TCP-relative APE RMSE under its experimental configurations. Reproduction checks need the matching configuration, calibration, reference trajectory, and alignment protocol.
+Inspect `report.json` for convergence, tag visibility, output coverage, and processing time. A completed time grid describes temporal coverage; it does not measure trajectory accuracy.
 
-This part of the guide will provide a reference example, expected trajectory error and time completion, and the commands needed to compare the reproduced result.
+The [paper](https://arxiv.org/abs/2610.09857) reports millimeter-level SE(3)-aligned TCP-relative APE RMSE under its experimental configurations. Measuring this error for a recording requires the corresponding independent reference trajectory, body-to-TCP calibration, clock alignment, and evaluation protocol. The default export is the IMU trajectory; it does not apply a robot-specific TCP offset or time shift.
 
 ## Troubleshooting
 
-This section will cover missing input files, timestamp or synchronization problems, insufficient tag detections, and failed processing runs, with checks and remedies for each case.
+| Message or symptom | What to check |
+| --- | --- |
+| `venv` reports that `ensurepip` is unavailable | Install your distribution's Python venv package, or use `virtualenv` to create the environment. |
+| Input package validation fails | Run `python3 capture/x5/check_input.py INPUT_DIR`. Prepare a new package if files or calibration have changed. |
+| AprilTag library not found | Build `third_party/apriltag`; use `--apriltag-library /path/to/libapriltag.so` for a non-default build directory. |
+| No tags detected | Use `tagCustom48h12`, retain the full pattern, and check focus, exposure, and visibility in the unstitched views. |
+| Tag map is disconnected | Include repeated views of multiple tags together so the recording connects the map. |
+| Insufficient visual poses or a gap over 3 s | Keep a fixed tag in view more often and avoid motion blur or severe occlusion. |
+| An optimization stage fails | Inspect `work/stages/stage*/solver.log` and `failure.json`, if present. Check print scale, calibration, and sensor synchronization. |
+| Output directory already exists | Select a new directory; runs do not overwrite earlier results. |
 
 ## License & Citation
 
@@ -144,6 +179,7 @@ This section will cover missing input files, timestamp or synchronization proble
 | --- | --- |
 | AprilVINS and other project code, unless separately marked | [GNU GPL v3](LICENSE) |
 | X5 tools under `capture/x5/`, including source, tests, calibration files, and documentation | [MIT](capture/x5/LICENSE) |
+| AprilTag C detector sources under `third_party/apriltag/` | [BSD 2-Clause](third_party/apriltag/LICENSE.md) |
 | Insta360 CameraSDK, obtained separately | [Insta360 SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734) |
 
 The X5 capture tool is a separate executable that writes recording files for later processing. Its MIT license covers our capture code; it does not license the external CameraSDK. Obtain the SDK directly from Insta360 and use it under the vendor's terms.

@@ -7,9 +7,14 @@ import hashlib
 import json
 from pathlib import Path
 
-from input_format import (FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
-                          IMU_FIELDS, IMU_TOPIC, calibration_files, calibration_info,
-                          dependency_error, increasing, milliseconds_to_ns, read_csv)
+try:
+    from .input_format import (FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
+                               IMU_FIELDS, IMU_TOPIC, calibration_files, calibration_info,
+                               dependency_error, increasing, milliseconds_to_ns, read_csv)
+except ImportError:  # Also support direct execution from the recording guide.
+    from input_format import (FORMAT, FRAME_FIELDS, IMAGE_TOPICS,
+                              IMU_FIELDS, IMU_TOPIC, calibration_files, calibration_info,
+                              dependency_error, increasing, milliseconds_to_ns, read_csv)
 
 
 def check_input(directory):

@@ -1,0 +1,5 @@
+# Python 3.8-3.11. ROS and the Insta360 SDK are not runtime dependencies.
+numpy==1.24.4
+scipy==1.10.1
+opencv-python-headless==4.10.0.84
+rosbags==0.9.23

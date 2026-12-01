@@ -1,0 +1,18 @@
+{
+  "node_dt_s": 0.1,
+  "imu_td_s": -0.00886767,
+  "max_hamming": 1,
+  "corner_sigma_px": 1.0,
+  "rotation_sigma_rad": 0.003,
+  "velocity_sigma_mps": 0.03,
+  "position_sigma_m": 0.0015,
+  "reference_position_sigma_m": 0.003,
+  "reference_rotation_sigma_rad": 0.0872664626,
+  "gyro_bias_sigma_radps": 0.02,
+  "acc_bias_sigma_mps2": 0.2,
+  "gravity_norm_sigma_mps2": 0.05,
+  "max_nfev": 150,
+  "ftol": 1e-07,
+  "linear_tol": 1e-07,
+  "linear_maxiter": 800
+}
