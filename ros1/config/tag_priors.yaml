@@ -1,0 +1,32 @@
+%YAML:1.0
+---
+# SPDX-License-Identifier: GPL-3.0-only
+# Fuse estimated visual body poses in the sliding window. No direct pose relay.
+enable_tags: 1
+tag_disabled_vins_only_backend: 0
+tag_detection_topic: "/unused_tag_detections"
+tag_vio_frame: "world"
+tag_refine_map: 0
+tag_fix_map_alignment_after_init: 0
+tag_wait_timeout: 0.03
+tag_pose_prior_enable: 1
+tag_pose_prior_topic: "/tag_pose_prior"
+tag_pose_prior_factor_mode: "map_body"
+tag_pose_prior_input_time_offset_s: 0.0
+tag_pose_prior_sync_tolerance: 0.02
+tag_pose_prior_interpolate_enable: 0
+tag_pose_prior_position_sigma_m: 0.01
+tag_pose_prior_rotation_sigma_deg: 3.0
+tag_pose_prior_use_message_covariance: 1
+tag_pose_prior_confidence_enable: 1
+tag_pose_prior_self_confidence_enable: 1
+tag_pose_prior_temporal_confidence_enable: 1
+tag_pose_prior_vio_consistency_enable: 1
+tag_pose_prior_soft_gate_enable: 1
+tag_pose_prior_health_log_enable: 1
+tag_pose_prior_direct_output_enable: 0
+tag_pose_prior_direct_relay_enable: 0
+tag_pose_prior_external_fuser_output_enable: 0
+tag_pose_prior_output_correction_enable: 0
+tag_pose_prior_fusion_correction_enable: 0
+tag_pose_prior_fusion_position_enable: 0

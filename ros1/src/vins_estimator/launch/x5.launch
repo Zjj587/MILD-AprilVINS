@@ -1,0 +1,7 @@
+<launch>
+  <arg name="config_file" />
+  <node pkg="vins" type="vins_node_fisheye" name="vins_estimator" output="screen">
+    <param name="config_file" value="$(arg config_file)" />
+    <param name="fisheye_external_flatten" value="false" />
+  </node>
+</launch>

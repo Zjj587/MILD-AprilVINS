@@ -1,0 +1,304 @@
+/*******************************************************
+ * Copyright (C) 2019, Aerial Robotics Group, Hong Kong University of Science and Technology
+ * 
+ * This file is part of VINS.
+ * 
+ * Licensed under the GNU General Public License v3.0;
+ * you may not use this file except in compliance with the License.
+ *******************************************************/
+
+#pragma once
+
+#include <ros/ros.h>
+#include <vector>
+#include <eigen3/Eigen/Dense>
+#include "../utility/utility.h"
+#include <opencv2/opencv.hpp>
+#include <opencv2/core/eigen.hpp>
+#include <fstream>
+#include <map>
+
+using namespace std;
+
+const double FOCAL_LENGTH = 460.0;
+const int WINDOW_SIZE = 10;
+const int NUM_OF_F = 1000;
+extern double triangulate_max_err;
+#define UNIT_SPHERE_ERROR
+
+extern double INIT_DEPTH;
+extern double THRES_OUTLIER;
+extern double MIN_PARALLAX;
+extern int ESTIMATE_EXTRINSIC;
+extern int USE_VXWORKS;
+extern std::string configPath;
+
+extern double ACC_N, ACC_W;
+extern double GYR_N, GYR_W;
+
+extern std::vector<Eigen::Matrix3d> RIC;
+extern std::vector<Eigen::Vector3d> TIC;
+extern Eigen::Vector3d G;
+
+extern double BIAS_ACC_THRESHOLD;
+extern double BIAS_GYR_THRESHOLD;
+extern double SOLVER_TIME;
+extern int NUM_ITERATIONS;
+extern std::string EX_CALIB_RESULT_PATH;
+extern std::string VINS_RESULT_PATH;
+extern std::string OUTPUT_FOLDER;
+extern std::string IMU_TOPIC;
+extern std::string depth_config;
+extern double TD;
+extern double depth_estimate_baseline;
+extern int ESTIMATE_TD;
+extern int ROLLING_SHUTTER;
+extern int ROW, WIDTH;
+extern int SHOW_WIDTH;
+extern int NUM_OF_CAM;
+extern int STEREO;
+extern int FISHEYE;
+extern int RGB_DEPTH_CLOUD;
+extern int ENABLE_DEPTH;
+extern int ENABLE_PERF_OUTPUT;
+extern double FISHEYE_FOV;
+
+extern int enable_up_top;
+extern int enable_down_top;
+extern int enable_up_side;
+extern int enable_down_side;
+extern int enable_rear_side;
+
+extern int USE_IMU;
+extern int USE_GPU;
+extern int ENABLE_DOWNSAMPLE;
+extern int PUB_RECTIFY;
+extern int USE_ORB;
+extern Eigen::Matrix3d rectify_R_left;
+extern Eigen::Matrix3d rectify_R_right;
+// pts_gt for debug purpose;
+extern map<int, Eigen::Vector3d> pts_gt;
+
+extern std::string IMAGE0_TOPIC, IMAGE1_TOPIC;
+extern std::string COMP_IMAGE0_TOPIC, COMP_IMAGE1_TOPIC;
+
+extern std::vector<std::string> CAM_NAMES;
+extern int MAX_CNT;
+extern int TOP_PTS_CNT;
+extern int SIDE_PTS_CNT;
+extern int MAX_SOLVE_CNT;
+
+extern int MIN_DIST;
+extern int SHOW_TRACK;
+extern int FLOW_BACK;
+extern int LINE_PLANE_FEATURE_ENABLE;
+extern int LINE_PLANE_BALANCE_ENABLE;
+extern int LINE_PLANE_AFTER_INIT_ONLY;
+extern int LINE_PLANE_TOP_EXTRA_CNT;
+extern int LINE_PLANE_SIDE_EXTRA_CNT;
+extern double LINE_PLANE_MIN_LENGTH_PX;
+extern double LINE_PLANE_SAMPLE_STEP_PX;
+extern int LINE_PLANE_MIN_DIST;
+extern int LINE_PLANE_TOP_GRID_ROWS;
+extern int LINE_PLANE_SIDE_GRID_ROWS;
+extern double LINE_PLANE_MIN_LACK_RATIO;
+extern int LINE_PLANE_ENDPOINT_RADIUS_PX;
+extern int LINE_PLANE_INTERSECTION_ENABLE;
+extern double LINE_PLANE_MIN_INTERSECTION_ANGLE_DEG;
+
+extern double IMU_FREQ;
+extern double IMAGE_FREQ;
+
+extern int NOTAG_PLANAR_PRIOR_ENABLE;
+extern double NOTAG_PLANAR_Z_SIGMA;
+extern double NOTAG_PLANAR_UP_SIGMA;
+
+extern int WARN_IMU_DURATION;
+extern int PUB_FLATTEN;
+extern int FLATTEN_COLOR;
+extern int IS_COMP_IMAGES;
+extern int PUB_FLATTEN_FREQ;
+extern int VIO_INPUT_FRAME_STRIDE;
+extern int VIO_INPUT_FRAME_PHASE;
+extern int TAG_DISABLED_VINS_ONLY_BACKEND;
+
+extern int ENABLE_TAGS;
+extern std::string TAG_MAP_FILE;
+extern std::string TAG_MAP_OUTPUT;
+extern std::string TAG_DETECTION_TOPIC;
+extern std::string TAG_MAP_FRAME;
+extern std::string TAG_VIO_FRAME;
+extern int TAG_REFINE_MAP;
+extern int TAG_FIX_MAP_ALIGNMENT_AFTER_INIT;
+extern double TAG_SYNC_TOLERANCE;
+extern double TAG_WAIT_TIMEOUT;
+extern double TAG_DEFAULT_CORNER_SIGMA_PX;
+extern std::string TAG_FACTOR_MODE;
+extern double TAG_CENTER_SIGMA;
+extern double TAG_HUBER_DELTA;
+extern double TAG_OUTLIER_ANGLE;
+extern double TAG_MIN_DECISION_MARGIN;
+extern int TAG_MAX_HAMMING;
+extern double TAG_MIN_EDGE_PX;
+extern double TAG_MIN_RAY_Z;
+extern int TAG_AUTOSAVE_EVERY_N_SOLVES;
+extern int TAG_ALIGNMENT_ROBUST_INIT;
+extern int TAG_ALIGNMENT_MIN_RESIDUALS;
+extern int TAG_ALIGNMENT_MIN_TAGS;
+extern double TAG_ALIGNMENT_INIT_GATE;
+extern double TAG_ALIGNMENT_MEDIAN_GATE;
+extern double TAG_ALIGNMENT_P90_GATE;
+extern int TAG_POSE_PRIOR_ENABLE;
+extern std::string TAG_POSE_PRIOR_TOPIC;
+extern std::string TAG_POSE_PRIOR_FACTOR_MODE;
+extern double TAG_POSE_PRIOR_SYNC_TOLERANCE;
+extern double TAG_POSE_PRIOR_INPUT_TIME_OFFSET;
+extern int TAG_POSE_PRIOR_INTERPOLATE_ENABLE;
+extern double TAG_POSE_PRIOR_INTERPOLATION_MAX_SUPPORT;
+extern double TAG_POSE_PRIOR_POSITION_SIGMA;
+extern double TAG_POSE_PRIOR_ROTATION_SIGMA;
+extern Eigen::Vector3d TAG_POSE_PRIOR_BODY_TRANSLATION;
+extern int TAG_POSE_PRIOR_USE_MESSAGE_COVARIANCE;
+extern double TAG_POSE_PRIOR_HUBER_DELTA;
+extern double TAG_POSE_PRIOR_MAX_TRANSLATION_ERROR;
+extern double TAG_POSE_PRIOR_MAX_ROTATION_ERROR;
+extern int TAG_POSE_PRIOR_ALIGNMENT_POSITION_ONLY_ENABLE;
+extern int TAG_POSE_PRIOR_ALIGNMENT_POSITION_ONLY_MIN_PAIRS;
+extern double TAG_POSE_PRIOR_ALIGNMENT_POSITION_ONLY_MAX_PAIR_ERROR;
+extern int TAG_POSE_PRIOR_CONFIDENCE_ENABLE;
+extern int TAG_POSE_PRIOR_SELF_CONFIDENCE_ENABLE;
+extern int TAG_POSE_PRIOR_COVARIANCE_CONFIDENCE_ENABLE;
+extern int TAG_POSE_PRIOR_TEMPORAL_CONFIDENCE_ENABLE;
+extern std::string TAG_POSE_PRIOR_TEMPORAL_MODEL;
+extern double TAG_POSE_PRIOR_TEMPORAL_WINDOW;
+extern double TAG_POSE_PRIOR_TEMPORAL_THRESHOLD;
+extern int TAG_POSE_PRIOR_TEMPORAL_MIN_SAMPLES;
+extern int TAG_POSE_PRIOR_TEMPORAL_HARD_REJECT_ENABLE;
+extern double TAG_POSE_PRIOR_TEMPORAL_HARD_REJECT_THRESHOLD;
+extern int TAG_POSE_PRIOR_VIO_CONSISTENCY_ENABLE;
+extern int TAG_POSE_PRIOR_VIO_CONSISTENCY_MIN_WINDOW_FRAMES;
+extern int TAG_POSE_PRIOR_SOFT_GATE_ENABLE;
+extern double TAG_POSE_PRIOR_SOFT_TRANSLATION_THRESHOLD;
+extern double TAG_POSE_PRIOR_SOFT_ROTATION_THRESHOLD;
+extern double TAG_POSE_PRIOR_MAX_SIGMA_SCALE;
+extern double TAG_POSE_PRIOR_CONFIDENCE_HARD_REJECT_TRANSLATION;
+extern double TAG_POSE_PRIOR_CONFIDENCE_HARD_REJECT_ROTATION;
+extern int TAG_POSE_PRIOR_HEALTH_LOG_ENABLE;
+extern std::string TAG_POSE_PRIOR_HEALTH_LOG_PATH;
+extern int TAG_POSE_PRIOR_SEED_ENABLE;
+extern double TAG_POSE_PRIOR_SEED_ALPHA;
+extern double TAG_POSE_PRIOR_SEED_ROTATION_ALPHA;
+extern int TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_ENABLE;
+extern int TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_MIN_PAIRS;
+extern double TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_MAX_PAIR_ERROR;
+extern double TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_ALPHA;
+extern double TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_MAX_TRANSLATION_STEP;
+extern double TAG_POSE_PRIOR_MAP_ALIGNMENT_REFINE_MAX_ROTATION_STEP;
+extern int TAG_POSE_PRIOR_STATE_CORRECTION_ENABLE;
+extern std::string TAG_POSE_PRIOR_STATE_CORRECTION_SCOPE;
+extern double TAG_POSE_PRIOR_STATE_CORRECTION_ALPHA;
+extern double TAG_POSE_PRIOR_STATE_CORRECTION_ROTATION_ALPHA;
+extern double TAG_POSE_PRIOR_STATE_CORRECTION_MAX_TRANSLATION_STEP;
+extern double TAG_POSE_PRIOR_STATE_CORRECTION_MAX_ROTATION_STEP;
+extern int TAG_POSE_PRIOR_RELATIVE_ENABLE;
+extern double TAG_POSE_PRIOR_RELATIVE_MAX_DT;
+extern double TAG_POSE_PRIOR_RELATIVE_POSITION_SIGMA;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_REPLACE_ABSOLUTE_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_OUTPUT_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_NEAREST_ENABLE;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_NEAREST_MAX_DT;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_RAW_PRIOR_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_POSITION_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_POSITION_OUTPUT_ENABLE;
+extern int TAG_POSE_PRIOR_FUSION_POSITION_VIO_ANCHOR_ENABLE;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_TAG_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_ANCHOR_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_VIO_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_RELATIVE_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_RELATIVE_MAX_DT;
+extern double TAG_POSE_PRIOR_FUSION_POSITION_RELATIVE_MAX_STEP;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_TAG_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_ZERO_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_SMOOTH_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_SMOOTH_MAX_DT;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_MAX_ABS;
+extern int TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_ENABLE;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_MAX_DT;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_POSITION_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_ZERO_SIGMA;
+extern double TAG_POSE_PRIOR_FUSION_CORRECTION_VELOCITY_MAX_ABS;
+extern int TAG_POSE_PRIOR_MOTION_ENABLE;
+extern double TAG_POSE_PRIOR_MOTION_MAX_DT;
+extern double TAG_POSE_PRIOR_MOTION_POSITION_SIGMA;
+extern double TAG_POSE_PRIOR_MOTION_VELOCITY_SIGMA;
+extern int TAG_POSE_PRIOR_VELOCITY_ENABLE;
+extern double TAG_POSE_PRIOR_VELOCITY_MAX_DT;
+extern double TAG_POSE_PRIOR_VELOCITY_SIGMA;
+extern int TAG_POSE_PRIOR_BRIDGE_ENABLE;
+extern double TAG_POSE_PRIOR_BRIDGE_MAX_GAP;
+extern double TAG_POSE_PRIOR_BRIDGE_POSITION_SIGMA;
+extern double TAG_POSE_PRIOR_BRIDGE_SHAPE_WEIGHT;
+extern int TAG_POSE_PRIOR_CARRY_ENABLE;
+extern double TAG_POSE_PRIOR_CARRY_MAX_GAP;
+extern double TAG_POSE_PRIOR_CARRY_POSITION_SIGMA;
+extern int TAG_POSE_PRIOR_NORMALIZED_WEIGHT_ENABLE;
+extern int TAG_POSE_PRIOR_NORMALIZED_SCALE_VISUAL_ENABLE;
+extern int TAG_POSE_PRIOR_NORMALIZED_SCALE_IMU_ENABLE;
+extern double TAG_POSE_PRIOR_NORMALIZED_TAG_GAIN;
+extern double TAG_POSE_PRIOR_NORMALIZED_VIO_CONFIDENCE;
+extern double TAG_POSE_PRIOR_NORMALIZED_REFERENCE_TAG_WEIGHT;
+extern double TAG_POSE_PRIOR_NORMALIZED_MIN_TAG_WEIGHT;
+extern double TAG_POSE_PRIOR_NORMALIZED_MIN_VIO_WEIGHT;
+extern double TAG_POSE_PRIOR_VISUAL_WEIGHT_SCALE;
+extern double TAG_POSE_PRIOR_IMU_WEIGHT_SCALE;
+extern double TAG_POSE_PRIOR_MARGINALIZATION_WEIGHT_SCALE;
+extern int TAG_POSE_PRIOR_OUTPUT_FRAME_LAG;
+extern double TAG_POSE_PRIOR_OUTPUT_DELAY;
+extern double TAG_POSE_PRIOR_OUTPUT_TIME_OFFSET;
+extern int TAG_POSE_PRIOR_OUTPUT_DEDUPLICATE_ENABLE;
+extern int TAG_POSE_PRIOR_DIRECT_OUTPUT;
+extern int TAG_POSE_PRIOR_DIRECT_RELAY_OUTPUT;
+extern double TAG_POSE_PRIOR_DIRECT_OUTPUT_TIME_OFFSET;
+extern int TAG_POSE_PRIOR_EXTERNAL_FUSER_OUTPUT;
+extern int TAG_POSE_PRIOR_OUTPUT_CORRECTION_ENABLE;
+extern double TAG_POSE_PRIOR_OUTPUT_CORRECTION_ALPHA;
+extern double TAG_POSE_PRIOR_OUTPUT_CORRECTION_MAX_MAP_JUMP;
+extern double TAG_POSE_PRIOR_OUTPUT_CORRECTION_REFERENCE_ALPHA;
+extern int TAG_POSE_PRIOR_VINS_INFORMED_OUTPUT_ENABLE;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_WINDOW;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_POSITION_THRESHOLD;
+extern int TAG_POSE_PRIOR_VINS_INFORMED_MIN_SAMPLES;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_FIT_WINDOW;
+extern int TAG_POSE_PRIOR_VINS_INFORMED_MIN_PAIRS;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_CONSISTENCY_THRESHOLD;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_MIN_KEEP_RATIO;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_MAX_FIT_RMSE_FOR_GATE;
+extern double TAG_POSE_PRIOR_VINS_INFORMED_INTERP_MAX_SUPPORT;
+
+void readParameters(std::string config_file);
+
+enum SIZE_PARAMETERIZATION
+{
+    SIZE_POSE = 7,
+    SIZE_SPEEDBIAS = 9,
+    SIZE_FEATURE = 1
+};
+
+enum StateOrder
+{
+    O_P = 0,
+    O_R = 3,
+    O_V = 6,
+    O_BA = 9,
+    O_BG = 12
+};
+
+enum NoiseOrder
+{
+    O_AN = 0,
+    O_GN = 3,
+    O_AW = 6,
+    O_GW = 9
+};

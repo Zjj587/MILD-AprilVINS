@@ -1,0 +1,62 @@
+%YAML:1.0
+---
+# SPDX-License-Identifier: GPL-3.0-only
+# CPU replay profile. Camera calibration and output paths are supplied by prepare_run.py.
+imu: 1
+num_of_cam: 2
+is_fisheye: 1
+imu_topic: "/imu0"
+image0_topic: "/cam0/image_raw"
+image1_topic: "/cam1/image_raw"
+compressed_image0_topic: "/cam0/image_raw/compressed"
+compressed_image1_topic: "/cam1/image_raw/compressed"
+is_compressed_images: 1
+depth_config: "unused_depth.yaml"
+image_width: 400
+image_height: 200
+show_width: 1080
+fisheye_fov: 220
+enable_up_top: 1
+enable_down_top: 1
+enable_up_side: 1
+enable_down_side: 1
+enable_rear_side: 1
+thres_outlier: 5.0
+tri_max_err: 3.0
+estimate_extrinsic: 0
+use_vxworks: 0
+use_gpu: 0
+enable_depth: 0
+rgb_depth_cloud: 0
+enable_downsample: 0
+depth_estimate_baseline: 0.05
+max_cnt: 300
+top_cnt: 60
+side_cnt: 80
+max_solve_cnt: 100
+min_dist: 15
+use_orb: 0
+show_track: 0
+flow_back: 1
+enable_perf_output: 0
+imu_freq: 500
+image_freq: 30
+warn_imu_duration: 1
+pub_flatten: 0
+flatten_color: 0
+pub_flatten_freq: 10
+vio_input_frame_stride: 2
+vio_input_frame_phase: 0
+max_solver_time: 0.08
+max_num_iterations: 8
+keyframe_parallax: 10.0
+# Historical estimator tuning (100x measured noise densities/random walks).
+# These are algorithm weights, not the measured values in calibration/imu.yaml.
+acc_n: 3.88014961528e-02
+gyr_n: 4.79597405812e-03
+acc_w: 3.57374121394e-03
+gyr_w: 3.57088238358e-04
+g_norm: 9.80665
+estimate_td: 0
+publish_rectify: 0
+enable_tags: 0

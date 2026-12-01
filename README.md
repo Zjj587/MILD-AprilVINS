@@ -13,7 +13,7 @@
 
 **AprilVINS** is an AprilTag-assisted visual-inertial localization method. It combines fisheye images, IMU measurements, and tag geometry estimated within each recording to recover trajectories in marker-equipped workspaces.
 
-This repository provides AprilTag setup, Insta360 X5 recording and calibration tools, and a standalone offline tag–IMU processing route. The current public code does not include or invoke the VINS-Fisheye backbone described in the paper, so it is not yet a complete release of the paper's AprilVINS implementation.
+This repository provides AprilTag setup, Insta360 X5 recording and calibration tools, a standalone offline tag–IMU processing route, and the modified [VINS-Fisheye ROS 1 backend](ros1/README.md). The guide below uses the offline route; VINS-Fisheye is available separately for feature-based visual–inertial processing and tag-prior fusion.
 
 We also release the [Insta360 X5 reference calibration](capture/x5/calibration/x5_1920/README.md): dual-fisheye camera intrinsics, camera–IMU extrinsics, the pipeline's time-offset setting, and IMU noise parameters measured from a two-hour static recording. The files include their source reports and can be used directly with the input-preparation tools below.
 
@@ -106,6 +106,8 @@ Images and IMU share a relative SDK clock. The [input-format reference](capture/
 
 The commands below run the standalone offline tag–IMU route. It optimizes a complete recording using tag observations and IMU measurements. The paper's natural-feature VIO frontend, fixed-lag sliding window, and marginalization are not part of this runner.
 
+**VINS-Fisheye is optional for these commands:** no ROS or VINS-Fisheye build is needed. To run the included sliding-window backend, follow the [ROS 1 build and replay guide](ros1/README.md). The routes use different estimators; this runtime choice is not an accuracy ablation establishing that the backend can be omitted without affecting the paper's results.
+
 ### 3.1 Get the Code and Configure the Environment
 
 Get the repository:
@@ -180,6 +182,7 @@ The [paper](https://arxiv.org/abs/2610.09857) reports millimeter-level SE(3)-ali
 | Component | License |
 | --- | --- |
 | AprilVINS and other project code, unless separately marked | [GNU GPL v3](LICENSE) |
+| Modified VINS-Fisheye backend under `ros1/` | [GNU GPL v3](ros1/LICENSE), with original source notices retained |
 | X5 tools under `capture/x5/`, including source, tests, calibration files, and documentation | [MIT](capture/x5/LICENSE) |
 | AprilTag C detector sources under `third_party/apriltag/` | [BSD 2-Clause](third_party/apriltag/LICENSE.md) |
 | Insta360 CameraSDK, obtained separately | [Insta360 SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734) |
