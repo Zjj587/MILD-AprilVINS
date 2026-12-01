@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Record an Insta360 X5 session
 
 `x5_capture` saves the X5's USB preview bitstream, IMU samples, exposure metadata, and packet timestamps to a Linux computer. It uses the acquisition route from the MILD collection tools, with a standalone build and no ROS dependency. Run it from the command line; it does not open a live-view window or start an SD-card recording.
@@ -11,7 +12,13 @@ sudo apt update
 sudo apt install build-essential cmake python3 ffmpeg
 ```
 
-Obtain the Linux **Camera SDK** through [Insta360's SDK application](https://www.insta360.com/sdk/apply). The vendor sends download access after approval. Extract it outside this repository. This recorder uses CameraSDK; MediaSDK is not needed for raw capture. Consult the vendor's [SDK guide](https://onlinemanual.insta360.com/developer/en-us/resource/sdk) for the platform requirements of your SDK release.
+Obtain the Linux **Camera SDK** directly from Insta360:
+
+1. Submit an [SDK application](https://www.insta360.com/sdk/apply) with your own Insta360 account and review the [SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734).
+2. After approval, [sign in to My SDKs](https://www.insta360.com/sdk/record) and download the Linux CameraSDK package for your computer's architecture. Existing approved users can go directly to this download page.
+3. Extract the SDK outside this repository and keep its headers and library together.
+
+This recorder uses CameraSDK; MediaSDK is not needed for raw capture. Consult the vendor's [SDK guide](https://onlinemanual.insta360.com/developer/en-us/resource/sdk) for the platform requirements of your SDK release.
 
 Get this repository if you have not already cloned it:
 
@@ -123,4 +130,6 @@ cmake --build build/x5-offline --parallel 2
 
 ## License
 
-The project-owned recorder, writer, and checker follow the repository's [GPL v3 license](../../LICENSE). Insta360 CameraSDK remains an external dependency under the vendor's own terms. No SDK headers, libraries, vendor examples, or captured recordings are bundled here.
+The source, tests, build files, USB rule, and documentation in `capture/x5/` are licensed under the [MIT License](LICENSE). This directory is separately licensed from the GPLv3 project code. The recorder runs as an independent executable and exchanges recording files with the processing pipeline; it does not link against the AprilVINS estimator.
+
+Insta360 CameraSDK is an external dependency governed by the [vendor's SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734). The MIT license grants no rights to the SDK. Obtain it through your own Insta360 account; the SDK headers, libraries, and vendor examples are not included in this repository.

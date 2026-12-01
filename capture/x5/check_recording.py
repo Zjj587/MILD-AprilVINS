@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check raw X5 recording structure without changing the recording."""
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Zhang Junjie and MILD contributors.
 import argparse
 import csv

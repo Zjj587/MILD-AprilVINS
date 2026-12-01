@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
 """Synthetic raw-recording integrity cases; no camera data are bundled."""
 import importlib.util
 from pathlib import Path

@@ -6,7 +6,15 @@
 /outputs/
 /results/
 /local/
-/vendor-sdk/
+
+# External Insta360 SDK packages are obtained separately from the vendor.
+vendor-sdk/
+CameraSDK*/
+MediaSDK*/
+Linux_CameraSDK*/
+libCameraSDK*
+libMediaSDK*
+*.deb
 
 # Python environments and caches.
 __pycache__/

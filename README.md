@@ -4,7 +4,7 @@
   <a href="https://arxiv.org/abs/2610.09857"><img src="https://img.shields.io/badge/arXiv-2610.09857-b31b1b.svg" alt="Paper on arXiv"></a>
   <a href="https://mild-web.github.io/"><img src="https://img.shields.io/badge/Project-Website-2563eb.svg" alt="Project website"></a>
   <a href="https://youtu.be/o09cuMD9CmE"><img src="https://img.shields.io/badge/Video-YouTube-ff0000.svg" alt="Video on YouTube"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-64748b.svg" alt="Code license: GPL v3"></a>
+  <a href="#license--citation"><img src="https://img.shields.io/badge/License-GPL--3.0%20%2B%20MIT-64748b.svg" alt="Code licenses: GPL v3 and MIT"></a>
 </p>
 
 ## 1. Overview
@@ -37,7 +37,9 @@ The paper's four-tag demonstration uses IDs **0–3**. Its [example PDF](assets/
 
 ### 2.2 Set Up Insta360 X5 and Record
 
-Use the [X5 capture tool and recording guide](capture/x5/README.md) to save video, IMU samples, exposure metadata, and packet timestamps directly to a Linux computer. The tool builds independently of ROS. Obtain the Linux CameraSDK from [Insta360](https://www.insta360.com/sdk/apply), then build from the repository root:
+Use the [X5 capture tool and recording guide](capture/x5/README.md) to save video, IMU samples, exposure metadata, and packet timestamps directly to a Linux computer. The MIT-licensed capture tool builds independently of ROS and AprilVINS.
+
+CameraSDK is an external dependency. [Apply for the SDK](https://www.insta360.com/sdk/apply), then [sign in to download it](https://www.insta360.com/sdk/record) after approval. Extract the Linux CameraSDK outside this repository and set `CAMERA_SDK_ROOT` to the directory containing `include/` and `lib/`. Build from the repository root:
 
 ```bash
 export CAMERA_SDK_ROOT="/absolute/path/to/CameraSDK"
@@ -97,9 +99,14 @@ This section will cover missing input files, timestamp or synchronization proble
 
 ## License & Citation
 
-See [LICENSE](LICENSE) for the GNU General Public License, version 3.
-Third-party components will retain their applicable licenses and attribution
-when integrated. Vendor SDKs and datasets require their own distribution terms;
-the code license does not grant rights to those materials.
+| Component | License |
+| --- | --- |
+| AprilVINS and other project code, unless separately marked | [GNU GPL v3](LICENSE) |
+| X5 capture tools under `capture/x5/`, including their source, tests, build files, and documentation | [MIT](capture/x5/LICENSE) |
+| Insta360 CameraSDK, obtained separately | [Insta360 SDK license agreement](https://www.insta360.com/support/supportcourse?post_id=20734) |
+
+The X5 capture tool is a separate executable that writes recording files for later processing. Its MIT license covers our capture code; it does not license the external CameraSDK. Obtain the SDK directly from Insta360 and use it under the vendor's terms.
+
+Third-party components retain their applicable licenses and attribution. Dataset distribution terms are separate from the code licenses.
 
 If you use MILD or AprilVINS in your work, please cite [Towards Accurate End-Effector Localization for UMI-Style Robotic Manipulation Teaching](https://arxiv.org/abs/2610.09857).

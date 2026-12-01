@@ -1,2 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
 # X5 Android-control mode. Only install if normal-user USB access is missing.
 SUBSYSTEM=="usb", ATTR{idVendor}=="2e1a", ATTR{idProduct}=="0002", MODE="0660", GROUP="plugdev", TAG+="uaccess"

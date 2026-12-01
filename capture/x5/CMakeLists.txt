@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
 cmake_minimum_required(VERSION 3.16)
 project(mild_x5_capture VERSION 0.1.0 LANGUAGES CXX)
 
@@ -16,11 +17,14 @@ set(CAMERA_SDK_ROOT "$ENV{CAMERA_SDK_ROOT}" CACHE PATH "Extracted Insta360 Camer
 
 if(X5_BUILD_RECORDER)
   if(NOT EXISTS "${CAMERA_SDK_ROOT}/include/camera/camera.h")
-    message(FATAL_ERROR "Set CAMERA_SDK_ROOT to the SDK directory containing include/camera/camera.h and lib/libCameraSDK.so")
+    message(FATAL_ERROR
+      "CameraSDK is an external dependency and is not included in this repository.\n"
+      "Apply at https://www.insta360.com/sdk/apply and download after approval at https://www.insta360.com/sdk/record\n"
+      "Set CAMERA_SDK_ROOT to the extracted directory containing include/camera/camera.h and lib/libCameraSDK.so")
   endif()
   find_library(CAMERA_SDK_LIBRARY NAMES CameraSDK PATHS "${CAMERA_SDK_ROOT}/lib" NO_DEFAULT_PATH)
   if(NOT CAMERA_SDK_LIBRARY)
-    message(FATAL_ERROR "CameraSDK library not found in CAMERA_SDK_ROOT/lib")
+    message(FATAL_ERROR "CameraSDK library not found in CAMERA_SDK_ROOT/lib. Use the headers and library from the same Linux CameraSDK package.")
   endif()
   add_executable(x5_capture src/x5_capture.cpp)
   target_include_directories(x5_capture SYSTEM PRIVATE "${CAMERA_SDK_ROOT}/include")

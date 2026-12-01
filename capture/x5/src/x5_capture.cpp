@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Zhang Junjie and MILD contributors.
 // Acquisition route adapted from the team's UMID X5 capture tool.
 // Insta360 CameraSDK is an external dependency; no vendor code is bundled.

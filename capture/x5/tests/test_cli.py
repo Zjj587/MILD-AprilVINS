@@ -1,4 +1,5 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zhang Junjie and MILD contributors.
 """Preflight checks only: no discovery or camera operations are invoked."""
 from pathlib import Path
 import subprocess
