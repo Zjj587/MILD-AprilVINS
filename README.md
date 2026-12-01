@@ -1,4 +1,4 @@
-# MILD & AprilVINS
+# Towards Accurate End-Effector Localization for UMI-Style Robotic Manipulation Teaching
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.09857"><img src="https://img.shields.io/badge/arXiv-2610.09857-b31b1b.svg" alt="Paper on arXiv"></a>
@@ -14,8 +14,7 @@ Insta360 X5 capture, calibration, tag printing, and trajectory export.
 
 The reproducible source release is being prepared. This checkout currently
 contains repository documentation; runnable code and example data have not yet
-been integrated. See the [release plan](docs/release-plan.md) for scope and
-verification requirements.
+been integrated.
 
 ## Intended workflow
 
