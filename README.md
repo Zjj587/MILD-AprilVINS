@@ -7,28 +7,79 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-64748b.svg" alt="Code license: GPL v3"></a>
 </p>
 
-Official toolkit for AprilTag-assisted visual-inertial localization, with
-Insta360 X5 capture, calibration, tag printing, and trajectory export.
+## 1. Overview
 
-## Intended workflow
+**MILD** is a Manipulation-Interface Localization Dataset for robot demonstration collection. It contains real-world and simulated recordings for studying trajectory accuracy and temporal coverage.
 
-1. Print AprilTags and verify their physical dimensions.
-2. Calibrate the cameras and IMU, including extrinsics and time alignment.
-3. Record synchronized Insta360 X5 camera and IMU data.
-4. Prepare and validate the recording.
-5. Run AprilVINS.
-6. Export a TUM trajectory and inspect it in a trajectory viewer.
+**AprilVINS** is an AprilTag-assisted visual-inertial localization method. It combines fisheye images, IMU measurements, and tag geometry estimated within each recording to recover trajectories in marker-equipped workspaces.
 
-Two entry points are planned: a small example that can run without capture
-hardware, and a guide for processing a user's own X5 recording.
+This repository guides readers through AprilTag setup, Insta360 X5 recording, and AprilVINS processing to reproduce the paper's reported millimeter-level localization results under the corresponding experimental conditions.
 
-The guide will specify the output frame and timestamp convention. Converting a
-camera or IMU/body trajectory into an end-effector trajectory requires the
-corresponding calibrated rigid transform.
+## 2. Prepare Your Data
 
-## License
+### 2.1 Set Up AprilTags
+
+Use [Prepare AprilTags](https://mild-web.github.io/#print-apriltags) on the project website to generate printable tags.
+
+This part of the guide covers:
+
+- Tag family, IDs, and the physical dimensions used by the estimator.
+- Printing at actual size and checking the measured tag dimensions.
+- Tag count and workspace layout for the reference setup.
+- Visibility checks before recording a demonstration.
+
+### 2.2 Set Up Insta360 X5 and Record
+
+This part covers device setup and recording:
+
+1. Connect the Insta360 X5 and enable camera and IMU acquisition.
+2. Configure camera intrinsics, camera-to-IMU extrinsics, and time alignment.
+3. Start and stop recording while preserving image and IMU timestamps.
+4. Check that the required images, IMU measurements, and calibration files are present and cover the recording interval.
+
+Tested recording commands and an example input directory will be added with the acquisition tools.
+
+## 3. Run AprilVINS
+
+### 3.1 Get the Code and Configure the Environment
+
+Get the repository:
+
+```bash
+git clone https://github.com/Zjj587/MILD-AprilVINS.git
+cd MILD-AprilVINS
+```
+
+The runtime source and tested setup commands are not yet included in this checkout. This section will document the supported environment, dependency installation, build steps, and environment checks alongside the source release.
+
+### 3.2 Process Recordings and Export Trajectories
+
+The processing workflow is:
+
+1. Select the recording and its calibration files.
+2. Prepare and validate the input data.
+3. Run AprilVINS with the corresponding configuration.
+4. Export the estimated poses in TUM format and inspect the trajectory visualization.
+
+The guide will specify the output coordinate frame, physical reference point, units, and timestamp convention. End-effector output requires the calibrated rigid transform from the estimated camera or IMU/body frame to the robot TCP.
+
+Processing commands and example outputs will be added with the runnable pipeline.
+
+#### Check the Reproduction Result
+
+The [paper](https://arxiv.org/abs/2610.09857) reports millimeter-level SE(3)-aligned TCP-relative APE RMSE under its experimental configurations. Reproduction checks need the matching configuration, calibration, reference trajectory, and alignment protocol.
+
+This part of the guide will provide a reference example, expected trajectory error and time completion, and the commands needed to compare the reproduced result.
+
+## Troubleshooting
+
+This section will cover missing input files, timestamp or synchronization problems, insufficient tag detections, and failed processing runs, with checks and remedies for each case.
+
+## License & Citation
 
 See [LICENSE](LICENSE) for the GNU General Public License, version 3.
 Third-party components will retain their applicable licenses and attribution
 when integrated. Vendor SDKs and datasets require their own distribution terms;
 the code license does not grant rights to those materials.
+
+If you use MILD or AprilVINS in your work, please cite [Towards Accurate End-Effector Localization for UMI-Style Robotic Manipulation Teaching](https://arxiv.org/abs/2610.09857).
