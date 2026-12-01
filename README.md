@@ -215,6 +215,4 @@ We thank the authors and maintainers of the open-source projects used in this to
 - [camodocal](https://github.com/hengli/camodocal) and [camera_model](https://github.com/HKUST-Swarm/camera_model), for the camera projection models and calibration code inherited by the backend.
 - [Kalibr](https://github.com/ethz-asl/kalibr), for the camera–IMU calibration used in the released X5 reference profile.
 
-We also thank the developers of [Ceres Solver](https://github.com/ceres-solver/ceres-solver), [Eigen](https://libeigen.gitlab.io/), [OpenCV](https://github.com/opencv/opencv), [NumPy](https://github.com/numpy/numpy), [SciPy](https://scipy.org/), [ROS](https://www.ros.org/), and [rosbags](https://ternaris.gitlab.io/rosbags/) for the libraries and tools used by our processing and replay pipelines.
-
 The X5 capture tool uses [Insta360 CameraSDK](https://www.insta360.com/sdk/record). We thank Insta360 for providing SDK access; this vendor SDK is obtained separately under its own terms.
