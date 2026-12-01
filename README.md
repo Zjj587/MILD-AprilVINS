@@ -7,6 +7,10 @@
   <a href="#license--citation"><img src="https://img.shields.io/badge/License-GPL--3.0%20%2B%20MIT-64748b.svg" alt="Code licenses: GPL v3 and MIT"></a>
 </p>
 
+<p align="center">
+  <img src="assets/images/mild-workspace.jpg" alt="MILD experimental workspace with a robot arm and four AprilTag markers" width="900">
+</p>
+
 ## 1. Overview
 
 **MILD** is a Manipulation-Interface Localization Dataset for robot demonstration collection. It contains real-world and simulated recordings for studying trajectory accuracy and temporal coverage.
