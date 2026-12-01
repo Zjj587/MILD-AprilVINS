@@ -186,4 +186,13 @@ The X5 capture tool is a separate executable that writes recording files for lat
 
 Third-party components retain their applicable licenses and attribution. Dataset distribution terms are separate from the code licenses.
 
-If you use MILD or AprilVINS in your work, please cite [Towards Accurate End-Effector Localization for UMI-Style Robotic Manipulation Teaching](https://arxiv.org/abs/2610.09857).
+If you use MILD or AprilVINS in your work, please cite:
+
+```bibtex
+@article{zhang2026towards,
+  title={Towards Accurate End-Effector Localization for UMI-Style Robotic Manipulation Teaching},
+  author={Zhang, Junjie and Zhang, Deteng and Xu, Zhisong and Sun, Bo and Li, Liuyang and Tian, Yihong and Yin, Jie},
+  journal={arXiv preprint arXiv:2610.09857},
+  year={2026}
+}
+```
