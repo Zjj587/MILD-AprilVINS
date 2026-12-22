@@ -11,6 +11,18 @@
   <a href="assets/images/mild-workspace.jpg"><img src="assets/images/mild-workspace-wide.png" alt="MILD experimental workspace with a robot arm and four AprilTag markers" width="900"></a>
 </p>
 
+**Localize a handheld manipulation interface in an AprilTag workspace.**
+MILD is the dataset; AprilVINS estimates the trajectory. Choose where to begin:
+
+| I have... | Next step |
+| --- | --- |
+| An Insta360 X5 and a workspace | [Print tags and record](#2-prepare-your-data) |
+| A prepared recording | [Run AprilVINS offline](#3-run-aprilvins) |
+| A trajectory to interpret | [Check coverage and convergence](#check-the-output) |
+
+The default `trajectory.tum` describes the IMU in the anchor tag frame.
+For a tool-tip trajectory, apply your calibrated body-to-TCP transform.
+
 ## 1. Overview
 
 **MILD** is a Manipulation-Interface Localization Dataset for robot demonstration collection. It contains real-world and simulated recordings for studying trajectory accuracy and temporal coverage.
